@@ -683,7 +683,7 @@
 
 </head>
 
-<body class="antialiased bg-cream font-sans min-h-screen" onload="getFileInfo('59400A');getCounter('59400A');">
+<body class="antialiased bg-cream font-sans min-h-screen" onload="try{getCounter('59400A');}catch(e){}try{getFileInfo('59400A');}catch(e){}setTimeout(function(){var c=document.getElementById('spanFileInfo');if(c&&!c.textContent.trim()&&c.parentNode)c.parentNode.style.display='none';},4000);">
   <div id="ie-blocked-notice" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ffffff; z-index: 999999; text-align: center; padding-top: 10%;">
     <div style="max-width: 600px; margin: 0 auto; font-family: 'PingFang TC', 'Heiti TC', 'Microsoft JhengHei', sans-serif; color: #333; padding: 20px;">
         <h2 style="color: #d9534f; margin-bottom: 20px; font-size: 28px; font-weight: bold;">⚠️ 瀏覽器版本過舊</h2>
