@@ -2465,12 +2465,12 @@
 
   <!-- ==================== 🎁 1月「感謝解盲・領筆」自動換檔 ====================
        12/31 以前：完全維持 12 月聖誕感恩活動原樣。
-       到了 JAN_SWITCH_AT：首頁紅色徽章與跑馬燈自動改成 1 月活動，連到 thanks-reveal.html。
+       到了 JAN_SWITCH_AT：首頁紅色徽章與跑馬燈自動改成 1 月活動，連到 buddy-quiz.html（隱藏版神隊友圖鑑）。
        （想提前預覽：網址加 ?jan=1。12 月感恩聖誕樹仍可從頁面其他入口打開。） -->
   <script>
     (function () {
       var JAN_SWITCH_AT = '2027-01-01T00:00:00+08:00';
-      var URL_JAN = 'thanks-reveal.html';
+      var URL_JAN = 'buddy-quiz.html';
       if (Date.now() < new Date(JAN_SWITCH_AT).getTime() && !/[?&]jan=1/.test(location.search)) return;
       // 換成乾淨的連結（不帶 12 月「打開活動視窗」的點擊事件）
       function swap(a) { var b = a.cloneNode(true); b.href = URL_JAN; a.parentNode.replaceChild(b, a); return b; }
@@ -2478,17 +2478,17 @@
       if (badge) {
         badge = swap(badge);
         badge.style.background = '#6E46A8';
-        badge.innerHTML = '<span>🎁</span><span>1月 感謝回郵・領筆中</span><span aria-hidden="true">→</span>';
+        badge.innerHTML = '<span>🥟</span><span>1月 測測你是哪種神隊友</span><span aria-hidden="true">→</span>';
       }
       var hint = document.getElementById('xt-badge-hint');
-      if (hint) { hint.textContent = '👆 你的感謝收到幾個溫暖？點這裡揭曉領筆！'; hint.hidden = false; }
+      if (hint) { hint.textContent = '👆 60 秒、不寫字，測完抽包子筆！'; hint.hidden = false; }
       var core = document.querySelector('.xt-badge-core');
       if (core) core.innerHTML = '🧩 1 月核心能力：<b>社會覺察</b>';
       var mq = document.querySelector('a.xt-marquee');
       if (mq) {
         mq = swap(mq);
-        mq.setAttribute('aria-label', '1月感謝回郵領筆，核心能力是社會覺察：猜猜你的感謝收到幾個溫暖，再幫還在等溫暖的感謝加一。點此前往');
-        var items = ['<b>1 月核心能力：社會覺察</b>', '你 12 月寫的感謝，收到了<b>幾個溫暖</b>？', '先猜再揭曉，領取<b>三隻小包子百樂輕油筆</b>', '幫<b>還在等溫暖</b>的感謝按 +1', '立即前往 →'];
+        mq.setAttribute('aria-label', '1月奇美隱藏版神隊友圖鑑，核心能力是社會覺察：60 秒不寫字，測出你在同事眼裡是哪一種神隊友。點此前往');
+        var items = ['<b>1 月核心能力：社會覺察</b>', '在醫院上班，你是靠<b>哪一招</b>活下來的？', '60 秒、<b>不寫字</b>，測出你是哪種神隊友', '開鏡頭<b>跟包子合照</b>，傳給最像的同事', '測完抽<b>三隻小包子限定筆</b> →'];
         var html = items.map(function (t, i) {
           return '<span class="xt-mq-item' + (i === items.length - 1 ? ' xt-mq-cta' : '') + '">' + t + '</span><span class="xt-bun" style="--img:url(./public/xmas-bun-3.png);--d:' + (i * 0.3).toFixed(1) + 's" aria-hidden="true"></span>';
         }).join('');

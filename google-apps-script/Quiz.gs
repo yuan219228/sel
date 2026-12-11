@@ -1,0 +1,231 @@
+/**
+ * 奇美醫院 SEL 學習小棧｜1 月《奇美隱藏版神隊友圖鑑》（核心能力：社會覺察）
+ *
+ * 跟 Code.gs 放在「同一個」Apps Script 專案（新增指令碼檔案 Quiz，貼上本檔全部內容）。
+ * 共用同一份試算表、同一個 /exec 網址。
+ *
+ * 玩法：3 題情境快選 → 2 題成效 → 得到神隊友角色卡（不用填資料）
+ *      → 想領筆再輸入人事號＋姓名：12 月留言者＝老朋友，直接配序號；其他人＝新面孔，限量先搶先贏。
+ *
+ * 會自動建立：「一月神隊友測驗」（每次測驗一列、領筆紀錄）、「一月成效摘要」（選單一鍵建立，全是公式）
+ */
+
+const JAN = {
+  OPEN_AT:  '2027-01-04T08:00:00+08:00',  // 開放時間（之前只能玩測驗，不能領筆）
+  CLOSE_AT: '2027-01-31T23:59:59+08:00',  // 領筆截止
+  TEST_PIDS: [],                           // 開放前可先測試領筆的人事號，例如 ['A12345']
+  PICKUP_PLACE: '（請填：領取窗口，例如 第一醫療大樓 B1 ○○櫃台）',
+  PICKUP_TIME:  '（請填：領取時間，例如 1/31 前週一至週五 09:00–16:30）',
+  PEN_TOTAL: 400,      // 筆的總數
+  NEW_FACE_MIN: 100,   // 至少保留給新面孔的數量（12 月留言者最多拿 PEN_TOTAL − NEW_FACE_MIN 支；12 月沒滿的名額自動釋出給新面孔）
+  VERIFY_LIMIT: 8      // 同一個人事號 10 分鐘內最多嘗試幾次
+};
+
+const QUIZ_SHEET = '一月神隊友測驗';
+const QUIZ_HEADERS = ['時間', '測驗ID', '角色', 'Q1 混亂時', 'Q2 同事撐不住', 'Q3 下班那刻', '第一次來小棧？', '看見價值(1-5)',
+  '人事號', '姓名', '身分', '領筆序號', '領筆時間', '已領取', '領取備註'];
+const QZ = { TIME: 0, QID: 1, TYPE: 2, A1: 3, A2: 4, A3: 5, FIRST: 6, SEE: 7, PID: 8, NAME: 9, ROLE: 10, SERIAL: 11, STIME: 12, GOT: 13, NOTE: 14 };
+const JAN_SUMMARY = '一月成效摘要';
+
+// 四種神隊友（前端 buddy-quiz.html 用同樣的 key）
+const BUDDY = { cover: '0.5 秒極速補位包', defuse: '高壓靜音拆彈包', warm: '情緒防波堤暖心包', ice: '氣氛急救破冰包' };
+// 每題 A～D 分別對應哪一種
+const ANSWER_MAP = [
+  ['defuse', 'cover', 'warm', 'ice'],   // Q1 交班或業務最混亂時
+  ['warm', 'cover', 'ice', 'defuse'],   // Q2 同事說快撐不住
+  ['defuse', 'warm', 'ice', 'cover']    // Q3 下班走出大門
+];
+const ANSWER_TEXT = [
+  ['靜音加速，一件一件拆', '雷達掃描，哪裡缺人補哪裡', '先穩住大家，輕聲安撫', '嘴角上揚，一句話讓大家笑'],
+  ['遞水遞點心，先聽他說', '把他最急的那件接過來', '講一句幹話讓他笑出來', '陪他理出先後順序'],
+  ['今天也平安度過了', '謝謝今天幫過我的人', '明天再說，現在我要放空', '還好剛剛那個缺有補起來']
+];
+
+/* ---------------- 管理者選單 ---------------- */
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('🥟 SEL 一月神隊友')
+    .addItem('建立／更新「一月成效摘要」', 'buildJanSummary')
+    .addToUi();
+}
+
+function getQuizSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(QUIZ_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(QUIZ_SHEET);
+    sh.appendRow(QUIZ_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, QUIZ_HEADERS.length).setFontWeight('bold').setBackground('#EDE3F7');
+    sh.getRange('B:B').setFontColor('#999999');
+    sh.getRange('L1').setNote('領筆時：Ctrl+F 搜尋序號 → 核對員工證的「姓名＋人事號」→ 勾選「已領取」。');
+  }
+  return sh;
+}
+
+function buildJanSummary() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(JAN_SUMMARY);
+  if (sh) sh.clear(); else sh = ss.insertSheet(JAN_SUMMARY);
+  const Q = "'" + QUIZ_SHEET + "'!";
+  const rows = [
+    ['📊 1 月《奇美隱藏版神隊友圖鑑》成效摘要（社會覺察）', ''],
+    ['', ''],
+    ['完成測驗人次', '=COUNTA(' + Q + 'B:B)-1'],
+    ['【破圈】第一次來小棧', '=COUNTIF(' + Q + 'G:G,"第一次來")'],
+    ['以前來過', '=COUNTIF(' + Q + 'G:G,"以前來過")'],
+    ['新客群拓展率（第一次來 ÷ 全部）', '=IFERROR(B4/(B4+B5),"")'],
+    ['', ''],
+    ['【社會覺察】看見價值 平均（1–5）', '=IFERROR(AVERAGE(' + Q + 'H:H),"")'],
+    ['看見價值 ≥ 4 分比例', '=IFERROR(COUNTIF(' + Q + 'H:H,">=4")/COUNT(' + Q + 'H:H),"")'],
+    ['', ''],
+    ['【領筆】老朋友（12 月留言者）', '=COUNTIFS(' + Q + 'K:K,"老朋友",' + Q + 'L:L,"SEL-*")'],
+    ['新面孔', '=COUNTIFS(' + Q + 'K:K,"新面孔",' + Q + 'L:L,"SEL-*")'],
+    ['候補（筆已發完）', '=COUNTIF(' + Q + 'L:L,"*候補*")'],
+    ['已實際領取', '=COUNTIF(' + Q + 'N:N,TRUE)'],
+    ['', ''],
+    ['【角色分布】' + BUDDY.cover, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.cover + '")'],
+    [BUDDY.defuse, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.defuse + '")'],
+    [BUDDY.warm, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.warm + '")'],
+    [BUDDY.ice, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.ice + '")']
+  ];
+  sh.getRange(1, 1, rows.length, 2).setValues(rows);
+  sh.getRange('A1').setFontWeight('bold').setFontSize(14);
+  [4, 8, 11, 16].forEach(function (r) { sh.getRange(r, 1).setFontWeight('bold'); });
+  sh.getRange('B6').setNumberFormat('0%'); sh.getRange('B9').setNumberFormat('0%'); sh.getRange('B8').setNumberFormat('0.00');
+  sh.setColumnWidth(1, 360); sh.setColumnWidth(2, 120);
+  ss.toast('已建立「' + JAN_SUMMARY + '」', 'SEL 一月神隊友', 5);
+}
+
+/* ---------------- 小工具 ---------------- */
+
+function normPid_(v) { return String(v == null ? '' : v).replace(/^'/, '').replace(/\s+/g, '').toUpperCase(); }
+function normName_(v) { return String(v == null ? '' : v).replace(/^'/, '').replace(/[\s　・.·]/g, ''); }
+function janWindow_(pid) {
+  const now = Date.now();
+  if (pid && JAN.TEST_PIDS.map(normPid_).indexOf(pid) > -1) return 'open';
+  if (now < new Date(JAN.OPEN_AT).getTime()) return 'not_yet';
+  if (now > new Date(JAN.CLOSE_AT).getTime()) return 'closed';
+  return 'open';
+}
+function hit_(key, limit, sec) {
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get(key) || 0);
+  if (n >= limit) return false;
+  cache.put(key, String(n + 1), sec);
+  return true;
+}
+function newSerial_(used) {
+  const A = 'ACDEFHJKMNPRTUVWXY3479'; // 去掉容易看錯的字
+  for (let t = 0; t < 50; t++) {
+    let s = 'SEL-';
+    for (let i = 0; i < 4; i++) s += A.charAt(Math.floor(Math.random() * A.length));
+    if (!used[s]) return s;
+  }
+  return 'SEL-' + Date.now().toString(36).toUpperCase().slice(-5);
+}
+function buddyOf_(ans) {
+  const score = {}, order = [];
+  ans.forEach(function (a, i) { const t = ANSWER_MAP[i][a]; score[t] = (score[t] || 0) + 1; order.push(t); });
+  const max = Math.max.apply(null, Object.keys(score).map(function (k) { return score[k]; }));
+  // 同分時：先看 Q2（對同事的反應最能代表「同事眼中的你」），再看 Q1
+  if (score[order[1]] === max) return order[1];
+  if (score[order[0]] === max) return order[0];
+  return order[2];
+}
+
+/** 12 月留言者：人事號 → { names, warmth } */
+function decWriters_() {
+  const out = {};
+  getSheet_().getDataRange().getValues().slice(1).forEach(function (r) {
+    const p = normPid_(r[COL.S_ID]);
+    if (!p || !r[COL.ID]) return;
+    const o = out[p] || (out[p] = { names: {}, warmth: 0 });
+    o.names[normName_(r[COL.S_NAME])] = 1;
+    if (isShown_(r[COL.SHOW])) o.warmth += Math.max(0, Number(r[COL.LIKES]) || 0);
+  });
+  return out;
+}
+
+function penCounts_(rows, decCount) {
+  let oldN = 0, newN = 0;
+  rows.forEach(function (r) {
+    const s = String(r[QZ.SERIAL] || '');
+    if (!s || s.indexOf('候補') > -1) return;
+    if (r[QZ.ROLE] === '老朋友') oldN++; else newN++;
+  });
+  const oldCap = JAN.PEN_TOTAL - JAN.NEW_FACE_MIN;
+  const newQuota = JAN.PEN_TOTAL - Math.min(decCount, oldCap);
+  return { oldN: oldN, newN: newN, oldCap: oldCap, newQuota: newQuota, newLeft: Math.max(0, newQuota - newN) };
+}
+
+/* ---------------- GET ?action=penstats：首頁顯示「新面孔限定筆還剩幾支」 ---------------- */
+
+function penStats_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('penstats');
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const rows = getQuizSheet_().getDataRange().getValues().slice(1);
+  const c = penCounts_(rows, Object.keys(decWriters_()).length);
+  const out = JSON.stringify({ ok: true, status: janWindow_(''), openAt: JAN.OPEN_AT, players: rows.length, newLeft: c.newLeft, newQuota: c.newQuota });
+  cache.put('penstats', out, 30);
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------------- POST quiz / pen ---------------- */
+
+function janPost_(d) {
+  if (d.action === 'quiz') {
+    if (!hit_('quizrate', 300, 60)) return json_({ ok: false, error: 'busy' });
+    const a = Array.isArray(d.a) ? d.a.map(Number) : [];
+    const see = Number(d.see);
+    if (a.length !== 3 || a.some(function (x) { return !(x >= 0 && x <= 3); }) || ['yes', 'no'].indexOf(d.first) < 0 || !(see >= 1 && see <= 5)) {
+      return json_({ ok: false, error: 'invalid' });
+    }
+    const type = buddyOf_(a);
+    const qid = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
+    const sh = getQuizSheet_();
+    sh.appendRow([new Date(), qid, BUDDY[type], ANSWER_TEXT[0][a[0]], ANSWER_TEXT[1][a[1]], ANSWER_TEXT[2][a[2]],
+      d.first === 'yes' ? '第一次來' : '以前來過', Math.round(see), '', '', '', '', '', false, '']);
+    sh.getRange(sh.getLastRow(), QZ.GOT + 1).insertCheckboxes();
+    return json_({ ok: true, qid: qid, type: type });
+  }
+
+  if (d.action === 'pen') {
+    const pid = normPid_(clean_(d.pid, 20)), name = normName_(clean_(d.name, 30)), qid = String(d.qid || '').replace(/[^0-9a-f]/g, '');
+    if (!pid || !name || !qid) return json_({ ok: false, error: 'invalid' });
+    const win = janWindow_(pid);
+    if (win !== 'open') return json_({ ok: false, error: win, openAt: JAN.OPEN_AT });
+    if (!hit_('penrate', 300, 60) || !hit_('p:' + pid, JAN.VERIFY_LIMIT, 600)) return json_({ ok: false, error: 'rate_limited' });
+
+    const sh = getQuizSheet_();
+    const rows = sh.getDataRange().getValues().slice(1);
+    const dec = decWriters_();
+    const me = dec[pid];
+    if (me && !me.names[name]) return json_({ ok: false, error: 'name_mismatch' });
+    const role = me ? '老朋友' : '新面孔';
+    const reply = function (serial) {
+      return json_({ ok: true, role: role, serial: serial.replace(/（.*$/, ''), waitlist: serial.indexOf('候補') > -1,
+        warmth: me ? me.warmth : null, pickup: { place: JAN.PICKUP_PLACE, time: JAN.PICKUP_TIME } });
+    };
+
+    // 已經領過：回傳原本的序號（一人一支）
+    for (let i = 0; i < rows.length; i++) {
+      if (normPid_(rows[i][QZ.PID]) === pid && rows[i][QZ.SERIAL]) return reply(String(rows[i][QZ.SERIAL]));
+    }
+    let at = -1;
+    for (let i = 0; i < rows.length; i++) if (String(rows[i][QZ.QID]) === qid) { at = i; break; }
+    if (at < 0) return json_({ ok: false, error: 'no_quiz' });
+    if (rows[at][QZ.PID]) return json_({ ok: false, error: 'quiz_used' });
+
+    const c = penCounts_(rows, Object.keys(dec).length);
+    const used = {};
+    rows.forEach(function (r) { if (r[QZ.SERIAL]) used[String(r[QZ.SERIAL]).replace(/（.*$/, '')] = 1; });
+    let serial = newSerial_(used);
+    if ((role === '老朋友' && c.oldN >= c.oldCap) || (role === '新面孔' && c.newLeft <= 0)) serial += '（候補）';
+    sh.getRange(at + 2, QZ.PID + 1, 1, 5).setValues([[pid, name, role, serial, new Date()]]);
+    CacheService.getScriptCache().remove('penstats');
+    return reply(serial);
+  }
+  return json_({ ok: false, error: 'unknown_action' });
+}

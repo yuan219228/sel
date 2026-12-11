@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>奇美隱藏版神隊友圖鑑｜奇美醫院 SEL 學習小棧</title>
+  <meta name="description" content="在醫院上班，你是靠哪一招活下來的？60 秒、不寫字，測出你在同事眼裡是哪一種隱藏版神隊友，還能開鏡頭跟包子合照、領取三隻小包子限定筆。" />
+  <meta property="og:title" content="你是哪一種隱藏版神隊友？｜奇美 SEL 學習小棧" />
+  <meta property="og:description" content="60 秒、不寫字、純點擊。測完傳給最像的同事，看他準不準！" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { cream: '#FFF8F0', 'muted-orange': '#F4A261', 'warm-text': '#3D3D3D', 'sub-text': '#6B7280' },
+      fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'] } } } };
+  </script>
+  <script src="./assets/sel-relay.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans TC', sans-serif; background: #FFF8F0; color: #3D3D3D; line-height: 1.7; font-size: 17px; overflow-x: clip; }
+    h1, h2, h3 { text-wrap: balance; }
+    :root { --forest: #1f4a36; --gold: #c9a052; --gold-l: #f1dca2; --ink: #3b2f25; --sa: #6E46A8; --sa-l: #EDE3F7; }
+    .serif { font-family: 'Noto Serif TC', serif; }
+
+    .hero { background:
+        radial-gradient(ellipse 55% 50% at 50% 0%, rgba(255, 214, 140, .26) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 70% at 100% 100%, rgba(150, 110, 210, .32) 0%, transparent 70%),
+        linear-gradient(165deg, #2c6249 0%, #1f4a36 52%, #1c2f3c 100%); }
+    .frame { position: absolute; inset: 12px; border: 1px solid rgba(241, 220, 162, .35); border-radius: 18px; pointer-events: none; }
+    .gold-text { background: linear-gradient(180deg, #fff6d8 0%, #f1dca2 40%, #d8b064 75%, #f3e2b3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .bun-float { animation: bunFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 14px 18px rgba(0,0,0,.3)); }
+    @keyframes bunFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+    .mini { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); font-size: 14px; font-weight: 700; }
+    .mini i { font-style: normal; font-size: 20px; }
+
+    .paper { background: linear-gradient(180deg, #fffdf8 0%, #fdf5e6 100%); border: 1px solid #ecdcbc; border-radius: 24px; position: relative;
+      box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(60, 40, 10, .35), 0 4px 12px rgba(60, 40, 10, .06); }
+    .btn-main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 30px; border-radius: 9999px; color: #fff; font-weight: 800; letter-spacing: .04em;
+      background: linear-gradient(180deg, #7d55b8 0%, #5b3790 100%); box-shadow: 0 8px 18px -6px rgba(91, 55, 144, .6); transition: transform .2s, filter .2s; }
+    .btn-main:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .btn-main:disabled { opacity: .55; cursor: wait; transform: none; }
+    .btn-gold { background: linear-gradient(180deg, #f3d488 0%, #d8a945 100%); color: #3b2a08; box-shadow: 0 8px 18px -6px rgba(160, 110, 20, .6); }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 20px; border-radius: 9999px; border: 1.5px solid #e3d2b0; color: #7a5a30; font-weight: 700; background: #fffdf9; transition: all .2s; }
+    .btn-ghost:hover { border-color: var(--gold); background: #fff6e2; }
+    .field { width: 100%; border: 1px solid #e3d2b0; background: #fffdf9; border-radius: 12px; color: var(--ink); padding: 12px 14px; font-size: 17px; }
+    .field:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 160, 82, .18); }
+
+    /* 題目 */
+    .q-wrap { display: none; } .q-wrap.is-show { display: block; animation: slideIn .35s ease both; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    .bar { height: 8px; border-radius: 9999px; background: #ecdcbc; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #a27fd6, #6E46A8); border-radius: inherit; transition: width .4s ease; }
+    .ans { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; text-align: left; border: 1.5px solid #ecdcbc; border-radius: 18px; background: #fffdf9; font-weight: 700; font-size: 17px; color: var(--ink); transition: all .18s; }
+    .ans b { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--sa-l); color: var(--sa); font-size: 15px; }
+    .ans:hover { border-color: #c8b0e6; background: #fbf7ff; }
+    .ans.is-pick { border-color: var(--sa); background: var(--sa); color: #fff; transform: scale(.98); }
+    .ans.is-pick b { background: #fff; }
+    .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .scale button { min-height: 64px; border: 1.5px solid #ecdcbc; border-radius: 16px; background: #fffdf9; font-weight: 800; font-size: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+    .scale button small { font-size: 11px; font-weight: 500; color: #a8977d; }
+    .scale button:hover { border-color: #c8b0e6; }
+    .scale button.is-pick { background: var(--sa); border-color: var(--sa); color: #fff; }
+    .scale button.is-pick small { color: #eadcff; }
+
+    /* 結果卡（canvas 產生的圖片，可長按儲存） */
+    .card-img { width: 100%; max-width: 420px; margin: 0 auto; display: block; border-radius: 22px; box-shadow: 0 24px 48px -20px rgba(20,30,40,.55); }
+    .pop-in { animation: popIn .55s cubic-bezier(.3,1.4,.5,1) both; }
+    @keyframes popIn { from { opacity: 0; transform: scale(.85) rotate(-3deg); } to { opacity: 1; transform: none; } }
+
+    /* 鏡頭 */
+    #cam { position: fixed; inset: 0; z-index: 90; background: #10171c; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 12px; gap: 12px; }
+    #cam.is-show { display: flex; }
+    .stage { position: relative; width: min(92vw, calc((100vh - 190px) * .8)); aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: #222; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .stage video, .stage .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .stage video.mirror { transform: scaleX(-1); }
+    .ov-top { position: absolute; left: 0; right: 0; top: 0; padding: 4% 5% 10%; color: #fff; font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+    .ov-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 3% 5%; background: rgba(255,253,248,.94); color: var(--ink); font-weight: 800; pointer-events: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: clamp(11px, 3vw, 15px); }
+    .sticker { position: absolute; width: 34%; cursor: grab; touch-action: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+    .sticker:active { cursor: grabbing; }
+    .sticker img { width: 100%; display: block; pointer-events: none; }
+    .sticker span { position: absolute; right: -6%; top: 30%; font-size: 2.2em; pointer-events: none; }
+    .cam-tools { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .shutter { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; background: #f1dca2; box-shadow: 0 0 0 4px rgba(255,255,255,.25); }
+    .shutter:active { transform: scale(.94); }
+    .cam-btn { min-height: 44px; padding: 8px 16px; border-radius: 9999px; background: rgba(255,255,255,.12); color: #fff; font-weight: 700; font-size: 15px; border: 1px solid rgba(255,255,255,.25); }
+    .cam-hint { color: rgba(255,255,255,.75); font-size: 13px; text-align: center; }
+    .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    .flash.go { animation: flash .35s ease; }
+    @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+
+    /* 序號票根 */
+    .ticket { position: relative; border-radius: 22px; overflow: hidden; color: #fff8e6; background: radial-gradient(ellipse 60% 60% at 100% 0%, rgba(162,127,214,.45), transparent 70%), linear-gradient(160deg, #2c6249 0%, #1f4a36 60%, #143326 100%); box-shadow: 0 24px 48px -20px rgba(20,51,38,.7); }
+    .serial { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(34px, 9vw, 50px); font-weight: 800; letter-spacing: .12em; color: #f1dca2; }
+
+    .relay { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .relay { grid-template-columns: repeat(5, 118px); overflow-x: auto; padding: 12px 2px 8px; scroll-snap-type: x mandatory; } .relay > * { scroll-snap-align: start; } }
+    .relay-item { position: relative; border-radius: 18px; padding: 12px 10px 14px; text-align: center; background: #fffdf9; border: 1.5px solid #ecdcbc; }
+    .relay-item img { height: 60px; margin: 0 auto 4px; object-fit: contain; }
+    .relay-item.is-now { border-color: var(--sa); box-shadow: 0 0 0 4px rgba(110,70,168,.14); background: #fbf7ff; }
+    .relay-item.is-next img { filter: grayscale(.5) opacity(.75); }
+    .relay-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; padding: 1px 10px; border-radius: 9999px; white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+
+  <nav class="bg-white/95 backdrop-blur-sm border-b border-amber-100 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex items-center justify-between h-16 sm:h-20">
+      <a href="index-static.html" class="flex items-center gap-3">
+        <img src="./public/chimei-logo.png" alt="奇美醫療財團法人奇美醫院" class="h-10 sm:h-12 w-auto object-contain" />
+        <span class="hidden sm:block font-semibold text-warm-text text-lg">SEL<span class="text-muted-orange">學習小棧</span></span>
+      </a>
+      <a href="index-static.html" class="px-4 py-2 rounded-full text-base font-medium text-sub-text hover:bg-amber-50">回首頁</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ==================== 首屏 ==================== -->
+    <header id="intro" class="hero relative overflow-hidden text-white">
+      <div class="frame"></div>
+      <div class="relative max-w-5xl mx-auto px-6 sm:px-10 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col md:flex-row items-center gap-6 md:gap-10">
+        <div class="flex-1 text-center md:text-left">
+          <div class="flex flex-wrap gap-2 justify-center md:justify-start mb-4">
+            <span class="bg-white/10 border border-white/25 text-[#f1dca2] text-sm font-bold px-4 py-1.5 rounded-full">🧩 1 月核心能力：社會覺察</span>
+            <span id="pen-left" class="bg-[#6E46A8] text-white text-sm font-bold px-4 py-1.5 rounded-full shadow">🎁 測完抽限量包子筆</span>
+          </div>
+          <p class="text-[#f1dca2] font-bold mb-1">奇美醫院・隱藏版神隊友圖鑑</p>
+          <h1 class="serif text-[1.85rem] sm:text-5xl font-black leading-tight mb-3"><span class="gold-text">在醫院上班，<br />你是靠哪一招<br class="sm:hidden" />活下來的？</span></h1>
+          <p class="text-white/85 text-base sm:text-lg leading-relaxed">測測你在同事眼裡是哪一種「隱藏版神隊友」。<br /><b class="text-[#f1dca2]">60 秒、不寫字、只要點</b>，測完還能開鏡頭跟包子合照。</p>
+          <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
+            <button id="btn-start" class="btn-main btn-gold text-lg" type="button">▶ 開始測驗（3 題）</button>
+          </div>
+          <p id="players" class="text-sm text-white/70 mt-4" aria-live="polite"></p>
+        </div>
+        <div class="w-full md:w-80 shrink-0">
+          <img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的社會覺察包子" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" />
+          <div class="grid grid-cols-2 gap-2 mt-4" id="mini-types"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+      <p id="demo-note" class="hidden text-center text-sm text-[#8a5f14] bg-[#fff3d1] border border-[#f0c069] rounded-xl px-4 py-2 mb-4"></p>
+
+      <!-- ==================== 測驗 ==================== -->
+      <div id="quiz" class="paper p-5 sm:p-8 hidden scroll-mt-24">
+        <div class="flex items-center justify-between text-sm font-bold text-[#8a7458] mb-2"><span id="q-step">1 / 5</span><span id="q-tag">情境題</span></div>
+        <div class="bar mb-5"><i id="q-bar" style="width:0%"></i></div>
+        <div id="q-box"></div>
+        <p id="q-err" class="text-sm font-semibold text-[#c8463d] min-h-[1.25rem] mt-3 text-center" role="status"></p>
+      </div>
+
+      <!-- ==================== 結果 ==================== -->
+      <div id="result" class="hidden scroll-mt-24">
+        <p class="text-center text-sm font-bold text-[#6E46A8] tracking-wider mb-1">你的神隊友圖鑑卡</p>
+        <h2 id="r-title" class="serif text-center text-3xl sm:text-4xl font-black text-[#1f4a36] mb-4"></h2>
+        <img id="card-img" class="card-img pop-in" alt="" />
+        <p class="text-center text-sm text-sub-text mt-2">📱 手機：長按圖卡即可儲存</p>
+        <div class="grid sm:grid-cols-3 gap-3 mt-5">
+          <button id="btn-cam" class="btn-main" type="button">📸 開鏡頭跟包子合照</button>
+          <button id="btn-share" class="btn-ghost" type="button">📤 傳給同事測測看</button>
+          <button id="btn-save" class="btn-ghost" type="button">💾 存圖卡</button>
+        </div>
+        <p id="share-msg" class="text-center text-sm font-semibold text-[#1f6b52] mt-2 min-h-[1.25rem]" role="status"></p>
+        <input id="file-cam" type="file" accept="image/*" capture="user" class="hidden" />
+
+        <!-- 合照結果 -->
+        <div id="photo-box" class="paper p-5 sm:p-6 mt-6 hidden text-center">
+          <h3 class="serif text-xl font-bold text-[#1f4a36] mb-3">📸 你的神隊友合照</h3>
+          <img id="photo-img" class="card-img" alt="跟包子的合照" />
+          <p class="text-sm text-sub-text mt-2">長按照片儲存，或按下方分享。照片只存在你的手機，不會上傳。</p>
+          <div class="flex flex-wrap gap-3 justify-center mt-3">
+            <button id="btn-photo-share" class="btn-main" type="button">📤 分享合照</button>
+            <button id="btn-photo-save" class="btn-ghost" type="button">💾 存照片</button>
+            <button id="btn-photo-again" class="btn-ghost" type="button">🔄 再拍一張</button>
+          </div>
+        </div>
+
+        <!-- 領筆 -->
+        <div id="pen" class="paper p-5 sm:p-8 mt-6 scroll-mt-24">
+          <h3 class="serif text-2xl font-bold text-[#1f4a36]">🎁 領取「三隻小包子」百樂輕油筆</h3>
+          <ul class="text-base text-sub-text mt-2 leading-relaxed">
+            <li>✔ <b class="text-warm-text">12 月寫過感謝的老朋友</b>：直接拿序號</li>
+            <li>✔ <b class="text-warm-text">第一次來的新面孔</b>：限量名額，先搶先贏 <span id="pen-left2" class="font-bold text-[#6E46A8]"></span></li>
+          </ul>
+          <form id="f-pen" class="grid sm:grid-cols-2 gap-3 mt-4" novalidate>
+            <label class="flex flex-col gap-1 font-bold text-[#3b2f25]">人事號<input id="in-pid" class="field" autocomplete="off" maxlength="20" placeholder="例如 A12345" /></label>
+            <label class="flex flex-col gap-1 font-bold text-[#3b2f25]">姓名<input id="in-name" class="field" autocomplete="off" maxlength="30" placeholder="請填全名" /></label>
+            <p class="sm:col-span-2 text-sm text-[#7a4a10] bg-[#fff3d1] rounded-xl px-3 py-2">🔒 只用來發放序號、避免重複領取，只存在主辦單位後台。</p>
+            <p id="pen-err" class="sm:col-span-2 text-sm font-semibold text-[#c8463d] min-h-[1.25rem]" role="status"></p>
+            <div class="sm:col-span-2 text-center"><button id="btn-pen" class="btn-main text-lg" type="submit">拿我的序號 →</button></div>
+          </form>
+          <div id="pen-out" class="hidden"></div>
+        </div>
+
+        <div class="text-center mt-6 flex flex-wrap gap-3 justify-center">
+          <button id="btn-again" class="btn-ghost" type="button">🔁 重新測一次</button>
+          <button id="btn-clear" class="btn-ghost" type="button">🔒 結束並清除畫面</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 接力地圖 ==================== -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16" aria-labelledby="relay-title">
+      <h2 id="relay-title" class="serif text-center text-2xl sm:text-3xl font-bold text-[#1f4a36]">SEL 五寶接力地圖</h2>
+      <p class="text-center text-base text-sub-text mb-6">一個月練一種能力，從 12 月一路接到 4 月。</p>
+      <div id="relay" class="relay"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 鏡頭 ==================== -->
+  <div id="cam" role="dialog" aria-modal="true" aria-label="跟包子合照">
+    <div class="stage" id="stage">
+      <video id="video" playsinline autoplay muted class="mirror"></video>
+      <div class="ov-top"><div id="ov-kicker" style="font-size:clamp(12px,3.2vw,16px);color:#f1dca2">我在同事眼裡是</div><div id="ov-name" style="font-size:clamp(20px,6vw,32px);line-height:1.2"></div></div>
+      <div class="sticker" id="sticker" style="left:58%;top:42%"><img id="st-img" src="./public/xmas-bun-3.png" alt="" /><span id="st-emo"></span></div>
+      <div class="ov-bottom"><span>奇美醫院 SEL 學習小棧</span><span>你是哪一種神隊友？</span></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <p class="cam-hint">👆 拖曳包子到你喜歡的位置・照片不會上傳</p>
+    <div class="cam-tools">
+      <button class="cam-btn" id="cam-close" type="button">✕ 關閉</button>
+      <button class="cam-btn" id="cam-size" type="button">包子大小</button>
+      <button class="shutter" id="cam-shot" type="button" aria-label="拍照"></button>
+      <button class="cam-btn" id="cam-flip" type="button">🔄 前後鏡頭</button>
+    </div>
+  </div>
+
+  <canvas id="cv" width="1080" height="1350" hidden></canvas>
+
+  <script>
+  (function () {
+    /* ================= 設定 ================= */
+    // 與 12 月聖誕感恩活動同一個網址（同一份試算表）。留空 = 預覽模式（假資料、不寫入）。
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzepnPypiyPFafEPY65bxo_NENUwkpmKe_EhIvVBVcXc2ZsYz_lqKZ-m-ZyBZjtKoCn/exec';
+    var SHARE_URL = 'https://www.chimei.org.tw/main/cmh_department/59400/SEL/buddy-quiz.html'; // 正式網址（分享連結用）
+    var DEMO = !API_URL || /[?&]demo=1/.test(location.search);
+
+    // 四種神隊友（key 要與 Quiz.gs 的 BUDDY 一致）
+    var TYPES = {
+      cover:  { name: '0.5 秒極速補位包', emo: '⚡', c1: '#F4A261', c2: '#D9622B', ink: '#7a3410',
+        skill: '哪裡缺人，你人就已經在那裡。', eyes: '「每次回頭，事情已經被你做好了。」',
+        tip: '補位之前，也記得幫自己補一口水。', mate: 'defuse', mateWhy: '你衝第一線、他拆難題，效率直接翻倍。' },
+      defuse: { name: '高壓靜音拆彈包', emo: '🧠', c1: '#52B5A0', c2: '#1F6F62', ink: '#0f4a40',
+        skill: '越亂越安靜，一件一件拆。', eyes: '「只要你在，大家就知道先做什麼。」',
+        tip: '拆完彈，讓腦袋放 5 分鐘假。', mate: 'cover', mateWhy: '你排好順序、他立刻補位，交班零失誤。' },
+      warm:   { name: '情緒防波堤暖心包', emo: '💜', c1: '#A27FD6', c2: '#5B3790', ink: '#3d1f6b',
+        skill: '接住別人的情緒，讓浪先停在你這裡。', eyes: '「撐不住的時候，第一個想找你說話。」',
+        tip: '防波堤也需要保養：今天誰接住了你？', mate: 'ice', mateWhy: '你接住情緒、他把大家逗笑，單位氣氛滿分。' },
+      ice:    { name: '氣氛急救破冰包', emo: '😆', c1: '#F28C8C', c2: '#C8463D', ink: '#7a1f1a',
+        skill: '一句話，讓整個護理站重新開機。', eyes: '「有你在的班，再累都笑得出來。」',
+        tip: '逗大家笑的人，也可以說自己累。', mate: 'warm', mateWhy: '你帶來笑聲、他接住眼淚，一剛一柔剛剛好。' }
+    };
+    // 題目（選項順序與 Quiz.gs 的 ANSWER_MAP 一致）
+    var QUESTIONS = [
+      { tag: '情境題', q: '交班或業務最混亂的時候，你的身體會自動啟動哪個模式？',
+        a: ['靜音加速，一件一件拆', '雷達掃描，哪裡缺人補哪裡', '先穩住大家，輕聲安撫', '嘴角上揚，一句話讓大家笑'], map: ['defuse', 'cover', 'warm', 'ice'] },
+      { tag: '情境題', q: '同事突然跟你說「我快撐不住了」，你的第一反應是？',
+        a: ['遞水遞點心，先聽他說', '把他最急的那件接過來', '講一句幹話讓他笑出來', '陪他理出先後順序'], map: ['warm', 'cover', 'ice', 'defuse'] },
+      { tag: '情境題', q: '下班走出醫院大門那一刻，你最常對自己說什麼？',
+        a: ['今天也平安度過了', '謝謝今天幫過我的人', '明天再說，現在我要放空', '還好剛剛那個缺有補起來'], map: ['defuse', 'warm', 'ice', 'cover'] }
+    ];
+
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var ans = [], first = '', see = 0, qid = '', type = '', step = 0, cardURL = '', photoURL = '';
+
+    /* ================= 連線 ================= */
+    var demoState = { claimed: {}, newLeft: 37 };
+    function api(body) {
+      if (DEMO) return new Promise(function (ok) { setTimeout(function () {
+        if (body.action === 'quiz') return ok({ ok: true, qid: 'demo' + Date.now().toString(16), type: buddyOf(body.a) });
+        if (body.action === 'pen') {
+          var p = String(body.pid).toUpperCase(), old = p === 'DEMO1';
+          if (!demoState.claimed[p]) { demoState.claimed[p] = old ? 'SEL-K7HM' : 'SEL-' + 'ACDEFHJKMNPRTUVWXY3479'.split('').sort(function () { return Math.random() - .5; }).slice(0, 4).join(''); if (!old) demoState.newLeft--; }
+          return ok({ ok: true, role: old ? '老朋友' : '新面孔', serial: demoState.claimed[p], waitlist: false, warmth: old ? 14 : null,
+            pickup: { place: '（預覽）第一醫療大樓 B1 ○○櫃台', time: '（預覽）1/31 前週一至週五 09:00–16:30' } });
+        }
+      }, 500); });
+      return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+    }
+    function buddyOf(a) {
+      var sc = {}, order = a.map(function (x, i) { return QUESTIONS[i].map[x]; });
+      order.forEach(function (t) { sc[t] = (sc[t] || 0) + 1; });
+      var max = Math.max.apply(null, Object.keys(sc).map(function (k) { return sc[k]; }));
+      return sc[order[1]] === max ? order[1] : sc[order[0]] === max ? order[0] : order[2];
+    }
+    var ERR = { not_yet: '領筆還沒開放喔！開放時間：', closed: '領筆已截止，謝謝你的參與 🥟', rate_limited: '嘗試太多次了，請 10 分鐘後再試。',
+      busy: '同時太多人在玩，請幾秒後再按一次。', invalid: '資料格式不正確，請再檢查一次。', name_mismatch: '這個人事號在 12 月有登記，但姓名對不起來，請填全名（不含空格）。',
+      no_quiz: '找不到你的測驗紀錄，請重新測一次再領。', quiz_used: '這次測驗已經用來領過筆了。', unknown_action: '功能尚未開通（後台還沒更新），請稍後再來。' };
+    function errText(d) {
+      if (!d) return '連線失敗，請檢查網路後再試一次。';
+      var m = ERR[d.error] || '發生一點問題，請稍後再試。';
+      if (d.error === 'not_yet' && d.openAt) m += new Date(d.openAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return m;
+    }
+
+    /* ================= 首屏 ================= */
+    $('mini-types').innerHTML = Object.keys(TYPES).map(function (k) { return '<div class="mini"><i aria-hidden="true">' + TYPES[k].emo + '</i>' + esc(TYPES[k].name) + '</div>'; }).join('');
+    function showPenLeft(n) {
+      if (n == null) return;
+      $('pen-left').textContent = n > 0 ? '🎁 新面孔限定筆還剩 ' + n + ' 支' : '🎁 新面孔筆已搶完，可登記候補';
+      $('pen-left2').textContent = n > 0 ? '（還剩 ' + n + ' 支）' : '（已搶完，可登記候補）';
+    }
+    if (DEMO) { showPenLeft(demoState.newLeft); $('players').textContent = '已經有 1,284 位同事測出自己的神隊友類型'; }
+    else fetch(API_URL + '?action=penstats&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) return;
+      showPenLeft(d.newLeft);
+      if (d.players) $('players').textContent = '已經有 ' + d.players.toLocaleString() + ' 位同事測出自己的神隊友類型';
+    }).catch(function () {});
+
+    /* ================= 測驗 ================= */
+    $('btn-start').addEventListener('click', start);
+    function start() {
+      ans = []; first = ''; see = 0; step = 0;
+      $('result').classList.add('hidden'); $('quiz').classList.remove('hidden');
+      render(); $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function render() {
+      var total = QUESTIONS.length + 2;
+      $('q-step').textContent = (step + 1) + ' / ' + total;
+      $('q-bar').style.width = (step / total * 100) + '%';
+      var h;
+      if (step < QUESTIONS.length) {
+        var Q = QUESTIONS[step];
+        $('q-tag').textContent = '情境題・選最像你的';
+        h = '<h2 class="serif text-2xl sm:text-[1.75rem] font-bold text-[#1f4a36] leading-snug mb-5">' + esc(Q.q) + '</h2><div class="grid gap-3">' +
+          Q.a.map(function (t, i) { return '<button type="button" class="ans" data-i="' + i + '"><b>' + 'ABCD'.charAt(i) + '</b>' + esc(t) + '</button>'; }).join('') + '</div>';
+      } else if (step === QUESTIONS.length) {
+        $('q-tag').textContent = '最後 2 題・3 秒';
+        h = '<p class="text-sm font-bold text-[#6E46A8] mb-1">幫小棧一個忙，就快看到你的圖卡了！</p><h2 class="serif text-2xl font-bold text-[#1f4a36] leading-snug mb-5">這是你第一次點進「奇美 SEL 學習小棧」嗎？</h2>' +
+          '<div class="grid gap-3"><button type="button" class="ans" data-first="yes"><b>🙋</b>是，第一次來！</button><button type="button" class="ans" data-first="no"><b>👋</b>以前來過</button></div>';
+      } else {
+        $('q-tag').textContent = '最後 1 題';
+        h = '<h2 class="serif text-2xl font-bold text-[#1f4a36] leading-snug mb-5">玩這個小測驗，有沒有讓你覺得更看見自己或同事在團隊裡的價值？</h2><div class="scale">' +
+          [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-see="' + n + '">' + n + '<small>' + (n === 1 ? '沒有' : n === 5 ? '非常有' : '&nbsp;') + '</small></button>'; }).join('') + '</div>';
+      }
+      $('q-box').innerHTML = '<div class="q-wrap is-show">' + h + '</div>';
+      $('q-err').textContent = '';
+    }
+    $('q-box').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || $('q-box').dataset.lock) return;
+      b.classList.add('is-pick'); $('q-box').dataset.lock = '1';
+      if (b.dataset.i != null) ans[step] = +b.dataset.i;
+      if (b.dataset.first) first = b.dataset.first;
+      if (b.dataset.see) see = +b.dataset.see;
+      setTimeout(function () {
+        delete $('q-box').dataset.lock;
+        if (step < QUESTIONS.length + 1) { step++; render(); } else finish();
+      }, 280);
+    });
+    function finish() {
+      $('q-bar').style.width = '100%';
+      $('q-box').innerHTML = '<p class="text-center text-lg font-bold text-[#6E46A8] py-10">🥟 包子正在幫你翻圖鑑…</p>';
+      api({ action: 'quiz', a: ans, first: first, see: see }).then(function (d) {
+        if (!d || !d.ok) throw d;
+        qid = d.qid; type = TYPES[d.type] ? d.type : buddyOf(ans); showResult();
+      }).catch(function (d) {
+        // 連線失敗也照樣給圖卡（只是不能領筆）
+        qid = ''; type = buddyOf(ans); showResult();
+        $('pen-err').textContent = d && d.error ? errText(d) : '剛剛沒連上主辦單位，想領筆請按「重新測一次」。';
+      });
+    }
+
+    /* ================= 結果卡（canvas → 圖片） ================= */
+    var imgCache = {};
+    function loadImg(src) {
+      if (imgCache[src]) return imgCache[src];
+      return (imgCache[src] = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }));
+    }
+    function wrap(ctx, text, x, y, maxW, lh, maxLines) {
+      var line = '', lines = [];
+      for (var i = 0; i < text.length; i++) {
+        var t = line + text[i];
+        if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = text[i]; } else line = t;
+      }
+      if (line) lines.push(line);
+      lines.slice(0, maxLines || 9).forEach(function (l, k) { ctx.fillText(l, x, y + k * lh); });
+      return y + Math.min(lines.length, maxLines || 9) * lh;
+    }
+    function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    var F = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif', FS = '"Noto Serif TC", "Noto Sans TC", serif';
+    function drawCard() {
+      var T = TYPES[type], M = TYPES[T.mate], cv = $('cv'), ctx = cv.getContext('2d'), W = 1080, H = 1350;
+      return Promise.all([loadImg('./public/xmas-bun-3.png'), document.fonts ? document.fonts.ready : null]).then(function (r) {
+        var bun = r[0];
+        var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, T.c1); g.addColorStop(1, T.c2);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,255,255,.12)'; for (var i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc((i * 197) % W, (i * 311) % 520, 3 + (i % 4) * 2, 0, 7); ctx.fill(); }
+        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '700 36px ' + F; ctx.fillText('奇美醫院・隱藏版神隊友圖鑑', W / 2, 90);
+        if (bun) { var bw = 300, bh = bw * bun.height / bun.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; ctx.drawImage(bun, W / 2 - bw / 2 - 40, 120, bw, bh); ctx.restore(); }
+        ctx.font = '160px ' + F; ctx.fillText(T.emo, W / 2 + 190, 420);
+        rr(ctx, 60, 560, W - 120, 730, 40); ctx.fillStyle = '#fffdf8'; ctx.fill();
+        ctx.fillStyle = T.ink; ctx.font = '700 34px ' + F; ctx.fillText('我在同事眼裡是', W / 2, 640);
+        ctx.font = '900 76px ' + FS; ctx.fillStyle = T.c2; ctx.fillText('【' + T.name + '】', W / 2, 730);
+        ctx.textAlign = 'left'; var x = 120, y = 820, mw = W - 240;
+        var row = function (label, text) {
+          ctx.fillStyle = T.c2; ctx.font = '800 30px ' + F; ctx.fillText(label, x, y); y += 48;
+          ctx.fillStyle = '#3b2f25'; ctx.font = '500 36px ' + F; y = wrap(ctx, text, x, y, mw, 50, 2) + 26;
+        };
+        row('⚔️ 醫院生存必殺技', T.skill);
+        row('👀 同事眼中的你', T.eyes);
+        row('🤝 最佳搭班神隊友：' + M.emo + ' ' + M.name, T.mateWhy);
+        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = '800 34px ' + F;
+        ctx.fillText('快傳給最像「' + M.name + '」的同事，看他準不準！', W / 2, 1325 - 0);
+        return cv.toDataURL('image/png');
+      });
+    }
+    function showResult() {
+      var T = TYPES[type];
+      $('quiz').classList.add('hidden'); $('result').classList.remove('hidden');
+      $('r-title').textContent = T.emo + ' ' + T.name;
+      $('card-img').alt = '神隊友圖鑑卡：' + T.name + '。必殺技：' + T.skill + ' 同事眼中的你：' + T.eyes + ' 最佳搭班：' + TYPES[T.mate].name;
+      $('pen-out').classList.add('hidden'); $('f-pen').classList.remove('hidden'); $('photo-box').classList.add('hidden');
+      if (!qid) $('btn-pen').disabled = true; else { $('btn-pen').disabled = false; $('pen-err').textContent = ''; }
+      drawCard().then(function (u) { cardURL = u; $('card-img').src = u; });
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ================= 分享／儲存 ================= */
+    function dataToFile(u, name) { var b = atob(u.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new File([a], name, { type: 'image/png' }); }
+    function shareText() { return '我在同事眼裡是【' + TYPES[type].name + '】' + TYPES[type].emo + '！你是哪一種隱藏版神隊友？60 秒測測看 👉 ' + SHARE_URL; }
+    function share(u, name) {
+      var file = u ? dataToFile(u, name) : null;
+      if (navigator.canShare && file && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: shareText() }).catch(function () {});
+      if (navigator.share) return navigator.share({ text: shareText(), url: SHARE_URL }).catch(function () {});
+      window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(shareText()), '_blank');
+      try { navigator.clipboard.writeText(shareText()); $('share-msg').textContent = '已複製分享文字，也可以直接貼到 LINE 群組！'; } catch (e) {}
+    }
+    function save(u, name) { var a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('share-msg').textContent = '如果沒有自動下載，手機請長按圖片儲存。'; }
+    $('btn-share').addEventListener('click', function () { share(cardURL, '神隊友圖鑑卡.png'); });
+    $('btn-save').addEventListener('click', function () { if (cardURL) save(cardURL, '神隊友圖鑑卡.png'); });
+    $('btn-photo-share').addEventListener('click', function () { share(photoURL, '神隊友合照.png'); });
+    $('btn-photo-save').addEventListener('click', function () { if (photoURL) save(photoURL, '神隊友合照.png'); });
+
+    /* ================= 📸 鏡頭合照 ================= */
+    var stream = null, facing = 'user', stScale = 1;
+    function openCam() {
+      var T = TYPES[type];
+      $('ov-name').textContent = '【' + T.name + '】'; $('st-emo').textContent = T.emo;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('file-cam').click(); return; }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1600 } }, audio: false }).then(function (s) {
+        stream = s; var v = $('video'); v.srcObject = s; v.classList.toggle('mirror', facing === 'user');
+        $('cam').classList.add('is-show'); document.body.style.overflow = 'hidden';
+      }).catch(function () { $('file-cam').click(); }); // 沒有權限或不支援：改用手機內建相機
+    }
+    function closeCam() {
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
+      $('cam').classList.remove('is-show'); document.body.style.overflow = '';
+    }
+    $('btn-cam').addEventListener('click', openCam);
+    $('btn-photo-again').addEventListener('click', openCam);
+    $('cam-close').addEventListener('click', closeCam);
+    $('cam-flip').addEventListener('click', function () { facing = facing === 'user' ? 'environment' : 'user'; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); openCam(); });
+    $('cam-size').addEventListener('click', function () { stScale = stScale >= 1.4 ? .7 : stScale + .35; $('sticker').style.width = (34 * stScale) + '%'; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('cam').classList.contains('is-show')) closeCam(); });
+
+    // 拖曳包子貼紙
+    (function () {
+      var st = $('sticker'), stage = $('stage'), drag = null;
+      st.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, l: st.offsetLeft, t: st.offsetTop }; try { st.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
+      st.addEventListener('pointermove', function (e) {
+        if (!drag) return; var W = stage.clientWidth, H = stage.clientHeight;
+        var l = Math.max(-st.offsetWidth * .3, Math.min(W - st.offsetWidth * .7, drag.l + e.clientX - drag.x));
+        var t = Math.max(-st.offsetHeight * .3, Math.min(H - st.offsetHeight * .7, drag.t + e.clientY - drag.y));
+        st.style.left = (l / W * 100) + '%'; st.style.top = (t / H * 100) + '%';
+      });
+      st.addEventListener('pointerup', function () { drag = null; });
+      st.addEventListener('pointercancel', function () { drag = null; });
+    })();
+
+    // 合成照片：畫面 → 1080×1350
+    function compose(source, sw, sh, mirror) {
+      var T = TYPES[type], cv = $('cv'), ctx = cv.getContext('2d'), W = 1080, H = 1350, stage = $('stage');
+      var s = Math.max(W / sw, H / sh), dw = sw * s, dh = sh * s;
+      ctx.save(); if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(source, (W - dw) / 2, (H - dh) / 2, dw, dh); ctx.restore();
+      var g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, 300);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#f1dca2'; ctx.font = '700 40px ' + F; ctx.fillText('我在同事眼裡是', 54, 84);
+      ctx.fillStyle = '#fff'; ctx.font = '900 72px ' + FS; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 16; ctx.fillText('【' + T.name + '】', 40, 170); ctx.shadowBlur = 0;
+      return loadImg('./public/xmas-bun-3.png').then(function (bun) {
+        var st = $('sticker'), k = W / stage.clientWidth;
+        if (bun) { var bw = st.offsetWidth * k, bh = bw * bun.height / bun.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 20; ctx.drawImage(bun, st.offsetLeft * k, st.offsetTop * k, bw, bh); ctx.restore();
+          ctx.font = Math.round(bw * .32) + 'px ' + F; ctx.fillText(T.emo, st.offsetLeft * k + bw * .8, st.offsetTop * k + bh * .42); }
+        ctx.fillStyle = 'rgba(255,253,248,.95)'; ctx.fillRect(0, H - 96, W, 96);
+        ctx.fillStyle = '#3b2f25'; ctx.font = '800 36px ' + F; ctx.textAlign = 'left'; ctx.fillText('奇美醫院 SEL 學習小棧', 44, H - 36);
+        ctx.textAlign = 'right'; ctx.fillStyle = T.c2; ctx.fillText('你是哪一種神隊友？', W - 44, H - 36);
+        return cv.toDataURL('image/png');
+      });
+    }
+    function showPhoto(u) { photoURL = u; $('photo-img').src = u; $('photo-box').classList.remove('hidden'); $('photo-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    $('cam-shot').addEventListener('click', function () {
+      var v = $('video'); if (!v.videoWidth) return;
+      $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+      compose(v, v.videoWidth, v.videoHeight, facing === 'user').then(function (u) { setTimeout(function () { closeCam(); showPhoto(u); }, 250); });
+    });
+    // 不支援即時鏡頭的手機：用內建相機拍好再合成（包子放在右下角）
+    $('file-cam').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var img = new Image(); img.onload = function () {
+        $('sticker').style.left = '58%'; $('sticker').style.top = '50%';
+        var stage = $('stage'), shown = $('cam').classList.contains('is-show');
+        if (!shown) { $('cam').style.visibility = 'hidden'; $('cam').classList.add('is-show'); }
+        compose(img, img.naturalWidth, img.naturalHeight, false).then(function (u) {
+          if (!shown) { $('cam').classList.remove('is-show'); $('cam').style.visibility = ''; }
+          showPhoto(u); URL.revokeObjectURL(img.src);
+        });
+      };
+      img.src = URL.createObjectURL(f); this.value = '';
+    });
+
+    /* ================= 領筆 ================= */
+    $('f-pen').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pid = $('in-pid').value.trim().toUpperCase(), name = $('in-name').value.replace(/\s+/g, '');
+      if (!pid) { $('pen-err').textContent = '請填寫人事號'; $('in-pid').focus(); return; }
+      if (!name) { $('pen-err').textContent = '請填寫姓名'; $('in-name').focus(); return; }
+      if (!qid) { $('pen-err').textContent = '要先完成測驗才能領筆喔'; return; }
+      $('pen-err').textContent = ''; var btn = $('btn-pen'); btn.disabled = true; btn.textContent = '處理中…';
+      api({ action: 'pen', qid: qid, pid: pid, name: name }).then(function (d) {
+        btn.disabled = false; btn.textContent = '拿我的序號 →';
+        if (!d || !d.ok) { $('pen-err').textContent = errText(d); return; }
+        var hello = d.role === '老朋友'
+          ? '👋 <b>老朋友你好！</b>你 12 月寫的感謝，收到了 <b>♥ ' + (d.warmth || 0) + '</b> 個同事的溫暖。'
+          : '🎉 <b>歡迎新面孔！</b>你搶到了新面孔限定筆。';
+        if (d.waitlist) hello = d.role === '老朋友' ? '⏳ 老朋友名額已滿，你已登記候補，補貨後會通知你。' : '⏳ 新面孔名額已搶完，你已登記候補，有剩會依序通知。';
+        $('f-pen').classList.add('hidden');
+        $('pen-out').classList.remove('hidden');
+        $('pen-out').innerHTML = '<p class="text-base mt-4 mb-4">' + hello + '</p><div class="ticket p-6 text-center"><p class="text-sm text-[#f1dca2]/80 font-bold tracking-widest">' + (d.waitlist ? '候補序號' : '專屬領筆序號') + '</p>' +
+          '<div class="serial my-2">' + esc(d.serial) + '</div><div class="grid sm:grid-cols-2 gap-3 text-left text-base mt-3 pt-4 border-t border-dashed border-[#f1dca2]/40">' +
+          '<p><span class="text-[#f1dca2] font-bold">📍 領取窗口</span><br>' + esc(d.pickup.place) + '</p><p><span class="text-[#f1dca2] font-bold">🕘 領取時間</span><br>' + esc(d.pickup.time) + '</p></div>' +
+          '<p class="text-sm text-white/80 mt-3">請出示序號＋員工證（核對姓名與人事號）。一人一支，忘記序號用同一個人事號再領一次就會出現。</p></div>';
+        if (DEMO) showPenLeft(demoState.newLeft);
+      }).catch(function () { btn.disabled = false; btn.textContent = '拿我的序號 →'; $('pen-err').textContent = errText(null); });
+    });
+    $('btn-again').addEventListener('click', start);
+    $('btn-clear').addEventListener('click', function () {
+      $('f-pen').reset(); $('pen-out').innerHTML = ''; $('pen-out').classList.add('hidden'); $('f-pen').classList.remove('hidden');
+      $('photo-box').classList.add('hidden'); $('photo-img').removeAttribute('src'); photoURL = '';
+      $('result').classList.add('hidden'); $('intro').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* ================= 接力地圖 ================= */
+    var R = window.SEL_RELAY || { modules: [] }, cur = R.modules.map(function (m) { return m.id; }).indexOf('2027-01');
+    $('relay').innerHTML = R.modules.map(function (m, i) {
+      var st = i < cur ? 'done' : i === cur ? 'now' : 'next';
+      var badge = st === 'done' ? '<span class="relay-badge bg-[#1f4a36] text-[#f1dca2]">已完成 ✓</span>' : st === 'now' ? '<span class="relay-badge bg-[#6E46A8] text-white">本月 ✦</span>' : '<span class="relay-badge bg-[#fdf5e6] text-[#8a7458] border border-[#ecdcbc]">即將開跑</span>';
+      return '<div class="relay-item is-' + st + '">' + badge + '<img src="' + esc(m.bun) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" />' +
+        '<p class="text-xs font-bold text-sub-text">' + esc(m.month) + '</p><p class="font-bold text-base leading-tight" style="color:' + esc(m.color) + '">' + esc(m.core) + '</p>' +
+        '<p class="text-xs text-sub-text leading-snug mt-1">' + esc(m.title) + '</p></div>';
+    }).join('');
+
+    if (DEMO) { $('demo-note').classList.remove('hidden'); $('demo-note').innerHTML = '🧩 <b>預覽模式</b>：假資料、不會寫入試算表。領筆時人事號填 <b>DEMO1</b>＝12 月老朋友，其他號碼＝新面孔。'; }
+  })();
+  </script>
+</body>
+</html>
