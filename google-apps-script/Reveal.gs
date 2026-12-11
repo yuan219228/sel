@@ -5,7 +5,7 @@
  * 共用同一份試算表、同一個 /exec 網址；Code.gs 的 doGet / doPost 會把 honor / verify / reveal / claim / visit 轉到這裡。
  *
  * 會自動建立 3 個分頁：
- *  - 「點名對照」：管理者填「哪則留言感謝了誰」（12 月留言是自由文字，必須人工對照一次）
+ *  - 「點名對照」：管理者填「哪則留言感謝了哪個單位（知道是誰再補人事號＋姓名）」
  *  - 「一月解盲」：每位同仁的猜測、3 題問卷、領筆序號、領取勾選
  *  - 「一月成效摘要」：破圈率、被理解感、驚喜度、盲點比對（全部是公式，自動更新）
  *
@@ -19,13 +19,15 @@ const REVEAL = {
   PICKUP_PLACE: '（請填：領取窗口，例如 第一醫療大樓 B1 ○○櫃台）',
   PICKUP_TIME:  '（請填：領取時間，例如 1/31 前週一至週五 09:00–16:30）',
   PEN_STOCK: 0,        // 筆的數量上限；0 = 不限制。發完後新來的人仍可解盲，但序號會顯示「候補」
-  HONOR_MASK: true,    // 上榜名單是否把姓名中間字遮成 O（王小明 → 王O明）
+  HONOR_MASK: true,    // 解盲後畫面上顯示自己的姓名時遮一個字（王小明 → 王O明）
   VERIFY_LIMIT: 8      // 同一個人事號 10 分鐘內最多查詢幾次（防止亂猜別人的資料）
 };
 
 const MAP_SHEET = '點名對照';
-const MAP_HEADERS = ['留言id', '留言內容（參考用，勿改）', '被感謝者人事號', '被感謝者姓名', '單位', '上榜公開', '付出類型'];
-const MAP = { MID: 0, PREVIEW: 1, PID: 2, NAME: 3, UNIT: 4, HONOR: 5, TYPE: 6 };
+// 只填 C 單位 → 出現在《神隊友上榜名單》（只列單位，不列姓名）
+// 再補 D 人事號＋E 姓名 → 那位同仁本人也能解盲、讀到這則感謝、領筆
+const MAP_HEADERS = ['留言id', '留言內容（參考用，勿改）', '被感謝單位', '被感謝者人事號（選填）', '被感謝者姓名（選填）', '付出類型（選填）'];
+const MAP = { MID: 0, PREVIEW: 1, UNIT: 2, PID: 3, NAME: 4, TYPE: 5 };
 
 const CLAIM_SHEET = '一月解盲';
 const CLAIM_HEADERS = ['解盲時間', '人事號', '姓名', '身分', '猜測', '同事寫到的付出', '盲點比對',
@@ -43,6 +45,31 @@ const PAYOFF_TYPES = {
   teach:  '耐心教學・帶人成長',
   endure: '辛苦處境・咬牙撐住'
 };
+// 產生「點名對照」草稿時，留言內容出現這些字，就自動帶入 C 欄單位（管理者再確認即可）。
+// 可自行增刪；寫法：'留言裡會出現的字': '要顯示的單位名稱'
+const UNIT_KEYWORDS = {
+  '資訊室': '資訊室', '資訊部': '資訊室', '急診': '急診', '加護病房': '加護病房', 'ICU': '加護病房', '開刀房': '手術室', '手術室': '手術室',
+  '藥劑部': '藥劑部', '藥局': '藥劑部', '藥師': '藥劑部', '檢驗科': '檢驗科', '檢驗': '檢驗科', '放射': '放射診斷科', '影像': '放射診斷科',
+  '營養': '營養室', '社工': '社工室', '復健': '復健科', '總務': '總務室', '工務': '工務室', '人資': '人力資源室', '人力資源': '人力資源室',
+  '病歷': '病歷室', '掛號': '掛號櫃台', '批價': '批價櫃台', '傳送': '傳送中心', '清潔': '環境清潔', '保全': '保全', '警衛': '保全',
+  '護理部': '護理部', '門診': '門診', '產房': '產房', '嬰兒室': '嬰兒室', '洗腎': '血液透析室', '透析': '血液透析室', '供應中心': '供應中心',
+  '教學部': '教學部', '品管': '品質管理中心', '感控': '感染管制室', '志工': '志工隊'
+};
+// 病房代號，例如 7B、12A、5C 病房
+const WARD_RE = /(\d{1,2}\s?[A-Za-z])\s?(病房)?/;
+
+function guessUnit_(text) {
+  const t = String(text || '');
+  let best = '', at = 1e9;
+  Object.keys(UNIT_KEYWORDS).forEach(function (k) {
+    const i = t.indexOf(k);
+    if (i > -1 && (i < at || (i === at && k.length > best.length))) { at = i; best = UNIT_KEYWORDS[k]; }
+  });
+  if (best) return best;
+  const m = t.match(WARD_RE);
+  return m && /病房|樓/.test(t) ? m[1].replace(/\s/g, '').toUpperCase() + ' 病房' : '';
+}
+
 const Q1_OPTIONS = { never: '沒聽過', heard: '聽過但沒參加過', joined: '以前參加過' };
 
 /* ---------------- 試算表選單（管理者用） ---------------- */
@@ -65,28 +92,29 @@ function buildMapDraft() {
   const add = src.filter(function (r) { return r[COL.ID] && isShown_(r[COL.SHOW]) && !have[String(r[COL.ID])]; })
     .map(function (r) {
       const kind = { person: '【人】', event: '【事】', thing: '【物】' }[String(r[COL.KIND])] || '';
-      return [String(r[COL.ID]), kind + String(r[COL.TEXT]).replace(/^'/, '') + (r[COL.NAME] ? '　— ' + String(r[COL.NAME]).replace(/^'/, '') : ''), '', '', '', false, ''];
+      return [String(r[COL.ID]), kind + String(r[COL.TEXT]).replace(/^'/, '') + (r[COL.NAME] ? '　— ' + String(r[COL.NAME]).replace(/^'/, '') : ''), guessUnit_(r[COL.TEXT]), '', '', ''];
     });
   if (add.length) {
     const start = sh.getLastRow() + 1;
     sh.getRange(start, 1, add.length, MAP_HEADERS.length).setValues(add);
     styleMapRows_(sh, start, add.length);
   }
-  SpreadsheetApp.getActive().toast('新增 ' + add.length + ' 則留言到「點名對照」。同一則感謝了多位同事：複製該列、改人事號即可。', 'SEL 一月解盲', 8);
+  const auto = add.filter(function (r) { return r[MAP.UNIT]; }).length;
+  SpreadsheetApp.getActive().toast('新增 ' + add.length + ' 則留言到「點名對照」，其中 ' + auto + ' 則已從留言內容自動帶入單位（請確認）。其餘看得出單位的再補；看不出來就留白。', 'SEL 一月解盲', 10);
 }
 
 function checkMap() {
   const rows = getMapSheet_().getDataRange().getValues().slice(1);
-  let filled = 0, half = 0;
+  let unit = 0, person = 0, half = 0;
   rows.forEach(function (r) {
     const p = normPid_(r[MAP.PID]), n = normName_(r[MAP.NAME]);
-    if (p && n) filled++; else if (p || n) half++;
+    if (String(r[MAP.UNIT] || '').trim()) unit++;
+    if (p && n) person++; else if (p || n) half++;
   });
-  SpreadsheetApp.getUi().alert('點名對照共 ' + rows.length + ' 列\n✅ 已填好人事號＋姓名：' + filled + ' 列\n⚠️ 只填一半（解盲時會對不到）：' + half + ' 列\n（留言是感謝「事／物」或不知道是誰，可以留白）');
+  SpreadsheetApp.getUi().alert('點名對照共 ' + rows.length + ' 列\n🏥 已填單位（會上榜）：' + unit + ' 列\n✅ 已填人事號＋姓名（本人可解盲）：' + person + ' 列\n⚠️ 人事號、姓名只填了一個（解盲時會對不到）：' + half + ' 列\n（感謝「事／物」或看不出是誰的，可以留白）');
 }
 
 function styleMapRows_(sh, start, n) {
-  sh.getRange(start, MAP.HONOR + 1, n, 1).insertCheckboxes();
   const rule = SpreadsheetApp.newDataValidation().requireValueInList(Object.keys(PAYOFF_TYPES).map(function (k) { return PAYOFF_TYPES[k]; }), true).setAllowInvalid(false).build();
   sh.getRange(start, MAP.TYPE + 1, n, 1).setDataValidation(rule);
   sh.getRange(start, MAP.PREVIEW + 1, n, 1).setWrap(true).setFontColor('#6b5a45');
@@ -102,9 +130,9 @@ function getMapSheet_() {
     sh.getRange(1, 1, 1, MAP_HEADERS.length).setFontWeight('bold').setBackground('#EDE3F7');
     sh.setColumnWidth(2, 420);
     sh.getRange('A:A').setFontColor('#999999');
-    sh.getRange('C1').setNote('被感謝者的人事號。同一則留言感謝了好幾位 → 複製整列，一列填一位。');
-    sh.getRange('F1').setNote('勾選 = 出現在網頁的《神隊友上榜名單》（姓名會依設定遮一個字）。不勾也能解盲領筆。');
-    sh.getRange('G1').setNote('這則感謝主要看見了他哪一種付出（選填）。有填才能做「盲點比對」。');
+    sh.getRange('C1').setNote('被感謝的單位，例如「資訊室」。填了就會出現在網頁的《神隊友上榜名單》（只列單位，不列姓名）。同一則感謝了好幾個單位或好幾位 → 複製整列，一列填一個。');
+    sh.getRange('D1').setNote('選填。知道是誰再填人事號＋姓名（兩個都要），那位同仁本人才能解盲、讀到這則感謝、領筆。');
+    sh.getRange('F1').setNote('選填。這則感謝主要看見了他哪一種付出；有填才能做「盲點比對」。');
   }
   return sh;
 }
@@ -212,9 +240,10 @@ function loadAll_() {
       wpid: normPid_(r[COL.S_ID]), wname: normName_(r[COL.S_NAME])
     };
   });
-  const map = getMapSheet_().getDataRange().getValues().slice(1).filter(function (r) { return r[MAP.MID] && normPid_(r[MAP.PID]); })
+  const map = getMapSheet_().getDataRange().getValues().slice(1)
+    .filter(function (r) { return r[MAP.MID] && (normPid_(r[MAP.PID]) || String(r[MAP.UNIT] || '').trim()); })
     .map(function (r) {
-      return { mid: String(r[MAP.MID]), pid: normPid_(r[MAP.PID]), name: normName_(r[MAP.NAME]), unit: String(r[MAP.UNIT] || '').trim(), honor: isShown_(r[MAP.HONOR]), type: String(r[MAP.TYPE] || '').trim() };
+      return { mid: String(r[MAP.MID]), pid: normPid_(r[MAP.PID]), name: normName_(r[MAP.NAME]), unit: String(r[MAP.UNIT] || '').trim(), type: String(r[MAP.TYPE] || '').trim() };
     });
   const csh = getClaimSheet_();
   const claims = csh.getDataRange().getValues();
@@ -230,7 +259,7 @@ function whoIs_(db, pid, name) {
     if (m.wpid === pid) { pidKnown = true; if (m.wname === name) { nameOk = true; written.push(id); } }
   });
   db.map.forEach(function (x) {
-    if (x.pid !== pid || !db.msgs[x.mid]) return;
+    if (!x.pid || x.pid !== pid || !db.msgs[x.mid]) return;
     pidKnown = true;
     if (x.name === name) { nameOk = true; if (forMe.indexOf(x.mid) < 0) forMe.push(x.mid); }
   });
@@ -258,7 +287,7 @@ function payload_(db, pid, w, row) {
   for (let i = 1; i < db.claims.length; i++) claimedPids[normPid_(db.claims[i][CL.PID])] = 1;
   const mine = w.written.map(function (id) {
     const m = db.msgs[id];
-    const to = db.map.filter(function (x) { return x.mid === id; });
+    const to = db.map.filter(function (x) { return x.mid === id && x.pid; });
     return { t: m.t, l: m.l, to: to.length, seen: to.filter(function (x) { return claimedPids[x.pid]; }).length };
   });
   const serial = String(r[CL.SERIAL] || '');
@@ -270,7 +299,7 @@ function payload_(db, pid, w, row) {
   };
 }
 
-/* ---------------- GET ?action=honor：神隊友上榜名單（公開） ---------------- */
+/* ---------------- GET ?action=honor：神隊友上榜名單（公開，只列單位） ---------------- */
 
 function honor_() {
   const cache = CacheService.getScriptCache();
@@ -279,18 +308,17 @@ function honor_() {
   const db = loadAll_();
   const by = {};
   db.map.forEach(function (x) {
-    if (!x.honor || !db.msgs[x.mid] || !x.name) return;
-    const b = by[x.pid] || (by[x.pid] = { n: maskName_(x.name), u: x.unit, c: 0 });
-    b.c++;
-    if (!b.u && x.unit) b.u = x.unit;
+    if (!x.unit || !db.msgs[x.mid]) return;
+    const b = by[x.unit] || (by[x.unit] = { m: {}, c: 0 });
+    if (!b.m[x.mid]) { b.m[x.mid] = 1; b.c++; }   // 同一則留言謝了同單位好幾位，只算一則
   });
   const claimed = {};
   for (let i = 1; i < db.claims.length; i++) {
     const p = normPid_(db.claims[i][CL.PID]);
     if (p && String(db.claims[i][CL.ROLE]) !== '名單外訪客') claimed[p] = 1;
   }
-  const list = Object.keys(by).map(function (p) { return { n: by[p].n, u: by[p].u, c: by[p].c, done: !!claimed[p] }; })
-    .sort(function (a, b) { return (a.u || '').localeCompare(b.u || '', 'zh-TW') || b.c - a.c; });
+  const list = Object.keys(by).map(function (u) { return { u: u, c: by[u].c }; })
+    .sort(function (a, b) { return b.c - a.c || a.u.localeCompare(b.u, 'zh-TW'); });
   const out = JSON.stringify({
     ok: true, status: revealWindow_(''), openAt: REVEAL.OPEN_AT, closeAt: REVEAL.CLOSE_AT,
     list: list, thanks: Object.keys(db.msgs).length, revealed: Object.keys(claimed).length

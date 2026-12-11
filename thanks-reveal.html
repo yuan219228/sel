@@ -126,10 +126,11 @@
     .tear { border-top: 2px dashed rgba(241,220,162,.4); }
 
     /* 上榜名單 */
-    .honor-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9999px; background: #fffdf9; border: 1px solid #ecdcbc; font-size: 15px; font-weight: 600; color: var(--ink); }
-    .honor-chip b { color: var(--sa); font-size: 12px; }
-    .honor-chip.is-done { background: #eef6f1; border-color: #b9d8c7; }
-    .unit-title { font-size: 13px; font-weight: 700; color: #8a7458; letter-spacing: .08em; }
+    .honor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .unit-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 14px 10px; border-radius: 18px; background: #fffdf9; border: 1.5px solid #ecdcbc; text-align: center; animation: fadeUp .4s ease both; }
+    .unit-card b { font-size: 18px; color: var(--ink); line-height: 1.3; }
+    .unit-card span { font-size: 13px; font-weight: 700; color: var(--sa); }
+    .unit-card.is-top { border-color: #c9a052; background: linear-gradient(180deg, #fffaf0, #fbefd6); box-shadow: 0 0 0 3px rgba(201,160,82,.18); }
 
     /* 接力地圖 */
     .relay { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -362,14 +363,14 @@
         <div class="text-center">
           <p class="text-sm font-bold text-[#6E46A8] tracking-widest">HALL OF THANKS</p>
           <h2 id="honor-title" class="serif text-3xl sm:text-4xl font-black text-[#1f4a36]">《神隊友上榜名單》</h2>
-          <p id="honor-sub" class="text-base text-sub-text mt-1">這些同事在 12 月被寫進了感恩聖誕樹。看到認識的人，記得轉傳給他！</p>
+          <p id="honor-sub" class="text-base text-sub-text mt-1">這些單位，在 12 月被同事寫進了感恩聖誕樹。你在其中一個單位嗎？說不定就有一封是寫給你的。</p>
         </div>
         <div class="max-w-md mx-auto mt-5">
-          <label class="sr-only" for="honor-q">找找看名單上有沒有你或你的同事</label>
-          <input id="honor-q" class="field" placeholder="🔍 輸入單位或姓氏，找找看有沒有你" />
+          <label class="sr-only" for="honor-q">找找看名單上有沒有你的單位</label>
+          <input id="honor-q" class="field" placeholder="🔍 輸入單位，找找看有沒有你們" />
         </div>
-        <div id="honor-list" class="mt-6 grid gap-5" aria-live="polite"></div>
-        <div class="text-center mt-6"><a href="#go" class="btn-main">是我！我要解盲 →</a></div>
+        <div id="honor-list" class="mt-6" aria-live="polite"></div>
+        <div class="text-center mt-6"><a href="#go" class="btn-main">我在這個單位！核對看看 →</a></div>
       </div>
     </section>
   </main>
@@ -406,9 +407,8 @@
     /* ================= 預覽模式假資料（不連線） ================= */
     var demoDb = {
       honor: { ok: true, status: 'open', thanks: 128, revealed: 23, list: [
-        { n: '王O明', u: '急診護理', c: 3, done: true }, { n: '陳O', u: '急診護理', c: 1, done: false },
-        { n: '林O君', u: '加護病房', c: 2, done: false }, { n: '黃O華', u: '藥劑部', c: 1, done: true },
-        { n: '張O芬', u: '7B 病房', c: 4, done: false }, { n: '李O', u: '7B 病房', c: 1, done: false } ] },
+        { u: '急診護理', c: 12 }, { u: '7B 病房', c: 9 }, { u: '加護病房', c: 7 }, { u: '藥劑部', c: 5 },
+        { u: '資訊室', c: 4 }, { u: '放射診斷科', c: 3 }, { u: '營養室', c: 2 }, { u: '總務室', c: 1 } ] },
       claims: {}
     };
     function demoApi(b) {
@@ -480,7 +480,7 @@
         if (!d.eligible) {
           $('out-why').textContent = d.reason === 'name_mismatch'
             ? '人事號有找到，但姓名對不起來。請確認是否填了全名（不含空格）；或者請主辦單位幫你人工核對。'
-            : '可能 12 月你還沒來得及寫感謝，也還沒被點名。沒關係，感謝隨時都能開始。';
+            : '可能 12 月你還沒來得及寫感謝，也還沒被點名。沒關係，感謝隨時都能開始。（如果你的單位在下方名單上、同事說有人寫了你，可能那則感謝只寫了單位或暱稱，請洽主辦單位幫你補登。）';
           $('box-out').classList.remove('hidden'); $('box-out').scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
@@ -610,24 +610,21 @@
     var honor = [];
     function renderHonor() {
       var q = $('honor-q').value.trim();
-      var list = honor.filter(function (h) { return !q || (h.u + h.n).indexOf(q) > -1; });
+      var list = honor.filter(function (h) { return !q || h.u.indexOf(q) > -1; });
       if (!honor.length) { $('honor-list').innerHTML = '<p class="text-center text-sub-text">名單整理中，開放解盲後就會公布 ✦</p>'; return; }
-      if (!list.length) { $('honor-list').innerHTML = '<p class="text-center text-sub-text">找不到「' + esc(q) + '」。也可能是他想低調，直接到上方核對看看吧！</p>'; return; }
-      var by = {}, order = [];
-      list.forEach(function (h) { var u = h.u || '其他單位'; if (!by[u]) { by[u] = []; order.push(u); } by[u].push(h); });
-      $('honor-list').innerHTML = order.map(function (u) {
-        return '<div><p class="unit-title mb-2">' + esc(u) + '</p><div class="flex flex-wrap gap-2">' + by[u].map(function (h) {
-          return '<span class="honor-chip' + (h.done ? ' is-done' : '') + '" title="' + (h.done ? '已解盲' : '還沒解盲，快告訴他！') + '">' + (h.done ? '💌' : '✉️') + ' ' + esc(h.n) + (h.c > 1 ? '<b>×' + h.c + '</b>' : '') + '</span>';
-        }).join('') + '</div></div>';
-      }).join('');
+      if (!list.length) { $('honor-list').innerHTML = '<p class="text-center text-sub-text">名單上還沒有「' + esc(q) + '」。也可能是寫給你個人的感謝，直接到上方核對看看吧！</p>'; return; }
+      var top = honor.length > 3 ? honor[2].c : 0;
+      $('honor-list').innerHTML = '<div class="honor-grid">' + list.map(function (h, i) {
+        return '<div class="unit-card' + (top && h.c >= top ? ' is-top' : '') + '" style="animation-delay:' + Math.min(i * 0.04, 0.6) + 's"><b>' + esc(h.u) + '</b><span>💌 ' + h.c + ' 則感謝</span></div>';
+      }).join('') + '</div>';
     }
     $('honor-q').addEventListener('input', renderHonor);
     getHonor().then(function (d) {
       if (!d || !d.ok) throw 0;
       honor = d.list || [];
       renderHonor();
-      if (d.thanks) $('rv-stat').textContent = '12 月共有 ' + d.thanks + ' 則感謝掛上聖誕樹・' + honor.length + ' 位神隊友上榜・已有 ' + (d.revealed || 0) + ' 人完成解盲';
-      $('honor-sub').textContent = honor.length ? '共 ' + honor.length + ' 位同事在 12 月被寫進感恩聖誕樹（💌 已解盲・✉️ 還沒打開）。看到認識的人，記得轉傳給他！' : $('honor-sub').textContent;
+      if (d.thanks) $('rv-stat').textContent = '12 月共有 ' + d.thanks + ' 則感謝掛上聖誕樹・' + honor.length + ' 個單位上榜・已有 ' + (d.revealed || 0) + ' 人完成解盲';
+      if (honor.length) $('honor-sub').textContent = '共 ' + honor.length + ' 個單位在 12 月被同事點名感謝。你在其中一個單位嗎？說不定就有一封是寫給你的，記得轉傳給單位同事！';
       if (d.status === 'not_yet') $('rv-stat').textContent = '⏳ 解盲將於 ' + new Date(d.openAt).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }) + ' 開放，敬請期待！';
     }).catch(function () { renderHonor(); });
 
