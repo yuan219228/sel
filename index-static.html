@@ -2478,17 +2478,17 @@
       if (badge) {
         badge = swap(badge);
         badge.style.background = '#6E46A8';
-        badge.innerHTML = '<span>🎁</span><span>1月 感謝解盲・領筆中</span><span aria-hidden="true">→</span>';
+        badge.innerHTML = '<span>🎁</span><span>1月 感謝回郵・領筆中</span><span aria-hidden="true">→</span>';
       }
       var hint = document.getElementById('xt-badge-hint');
-      if (hint) { hint.textContent = '👆 12 月有人感謝你嗎？點這裡解盲領筆！'; hint.hidden = false; }
+      if (hint) { hint.textContent = '👆 你的感謝收到幾個溫暖？點這裡揭曉領筆！'; hint.hidden = false; }
       var core = document.querySelector('.xt-badge-core');
       if (core) core.innerHTML = '🧩 1 月核心能力：<b>社會覺察</b>';
       var mq = document.querySelector('a.xt-marquee');
       if (mq) {
         mq = swap(mq);
-        mq.setAttribute('aria-label', '1月感謝解盲領筆，核心能力是社會覺察：先猜同事看見了你什麼，再打開寫給你的感謝。點此前往');
-        var items = ['<b>1 月核心能力：社會覺察</b>', '12 月有人把你寫進<b>感恩聖誕樹</b>了嗎？', '先猜同事看見了你的<b>哪一種付出</b>', '解盲＋領取<b>三隻小包子百樂輕油筆</b>', '看神隊友上榜名單 →'];
+        mq.setAttribute('aria-label', '1月感謝回郵領筆，核心能力是社會覺察：猜猜你的感謝收到幾個溫暖，再幫還在等溫暖的感謝加一。點此前往');
+        var items = ['<b>1 月核心能力：社會覺察</b>', '你 12 月寫的感謝，收到了<b>幾個溫暖</b>？', '先猜再揭曉，領取<b>三隻小包子百樂輕油筆</b>', '幫<b>還在等溫暖</b>的感謝按 +1', '立即前往 →'];
         var html = items.map(function (t, i) {
           return '<span class="xt-mq-item' + (i === items.length - 1 ? ' xt-mq-cta' : '') + '">' + t + '</span><span class="xt-bun" style="--img:url(./public/xmas-bun-3.png);--d:' + (i * 0.3).toFixed(1) + 's" aria-hidden="true"></span>';
         }).join('');

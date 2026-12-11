@@ -1,5 +1,9 @@
 /**
- * 奇美醫院 SEL 學習小棧｜1 月「感謝解盲・領筆」模組（核心能力：社會覺察）
+ * 奇美醫院 SEL 學習小棧｜1 月「感謝回郵・領筆」模組（核心能力：社會覺察）
+ *
+ * 玩法：12 月留言時登記過人事號的同仁 → 輸入人事號＋姓名 → 先猜「我的感謝收到幾個溫暖 +1」
+ *      → 揭曉實際數字（感謝低估，Kumar & Epley, 2018）→ 3 題問卷 → 領筆序號。
+ *      不需要任何人工對照；「點名對照」分頁是選配（想讓被感謝的人也能來看信時才用）。
  *
  * 跟 Code.gs 放在「同一個」Apps Script 專案（新增一個指令碼檔案，命名 Reveal，貼上本檔全部內容）。
  * 共用同一份試算表、同一個 /exec 網址；Code.gs 的 doGet / doPost 會把 honor / verify / reveal / claim / visit 轉到這裡。
@@ -30,7 +34,7 @@ const MAP_HEADERS = ['留言id', '留言內容（參考用，勿改）', '被感
 const MAP = { MID: 0, PREVIEW: 1, UNIT: 2, PID: 3, NAME: 4, TYPE: 5 };
 
 const CLAIM_SHEET = '一月解盲';
-const CLAIM_HEADERS = ['解盲時間', '人事號', '姓名', '身分', '猜測', '同事寫到的付出', '盲點比對',
+const CLAIM_HEADERS = ['解盲時間', '人事號', '姓名', '身分', '猜幾個溫暖', '實際溫暖數', '猜測結果',
   'Q1 破圈', 'Q2 被理解(1-5)', 'Q3 驚喜(1-5)', '問卷時間', '領筆序號', '已領取', '領取備註'];
 const CL = { TIME: 0, PID: 1, NAME: 2, ROLE: 3, GUESS: 4, TYPES: 5, MATCH: 6, Q1: 7, Q2: 8, Q3: 9, QTIME: 10, SERIAL: 11, GOT: 12, NOTE: 13 };
 
@@ -69,6 +73,16 @@ function guessUnit_(text) {
   const m = t.match(WARD_RE);
   return m && /病房|樓/.test(t) ? m[1].replace(/\s/g, '').toUpperCase() + ' 病房' : '';
 }
+
+// 「你猜你的感謝收到幾個溫暖 +1？」的選項（前端用同一組 key）
+const WARM_BUCKETS = [
+  { k: 'b0', t: '0 個', lo: 0, hi: 0 },
+  { k: 'b1', t: '1–2 個', lo: 1, hi: 2 },
+  { k: 'b3', t: '3–5 個', lo: 3, hi: 5 },
+  { k: 'b6', t: '6–10 個', lo: 6, hi: 10 },
+  { k: 'b11', t: '11 個以上', lo: 11, hi: 1e9 }
+];
+function bucketOf_(n) { for (let i = 0; i < WARM_BUCKETS.length; i++) if (n <= WARM_BUCKETS[i].hi) return i; return WARM_BUCKETS.length - 1; }
 
 const Q1_OPTIONS = { never: '沒聽過', heard: '聽過但沒參加過', joined: '以前參加過' };
 
@@ -176,20 +190,22 @@ function buildSummary() {
     ['Q3 ≥ 4 分比例', '=IFERROR(COUNTIF(' + C + 'J:J,">=4")/COUNT(' + C + 'J:J),"")'],
     ['被感謝者的 Q3 平均', '=IFERROR(AVERAGEIFS(' + C + 'J:J,' + C + 'D:D,"*被感謝*"),"")'],
     ['', ''],
-    ['【周哈里窗 盲點比對】（被感謝者、且留言有填付出類型）', ''],
-    ['猜中（開放我）', '=COUNTIF(' + C + 'G:G,"猜中")'],
-    ['沒猜中（盲點）', '=COUNTIF(' + C + 'G:G,"盲點")'],
-    ['盲點比例', '=IFERROR(B22/(B21+B22),"")'],
+    ['【感謝低估】猜「我的感謝收到幾個溫暖」', ''],
+    ['猜太少（低估）', '=COUNTIF(' + C + 'G:G,"低估")'],
+    ['猜中', '=COUNTIF(' + C + 'G:G,"猜中")'],
+    ['猜太多（高估）', '=COUNTIF(' + C + 'G:G,"高估")'],
+    ['低估比例', '=IFERROR(B21/(B21+B22+B23),"")'],
     ['', ''],
-    ['說明：感謝低估（Kumar & Epley, 2018）＝寫感謝的人常低估對方的開心程度；Q3 平均越接近 5，越能在 2 月推廣時佐證「說出口的感謝，比你以為的更有力」。', '']
+    ['說明：感謝低估（Kumar & Epley, 2018）＝寫感謝的人常低估感謝帶給別人的影響。「低估比例」越高、Q3 越接近 5，越能在 2 月推廣時說：「說出口的感謝，比你以為的更有力量。」', '']
   ];
   sh.getRange(1, 1, rows.length, 2).setValues(rows);
   sh.getRange('A1').setFontWeight('bold').setFontSize(14);
   [8, 14, 16, 20].forEach(function (r) { sh.getRange(r, 1).setFontWeight('bold'); });
-  ['B12', 'B15', 'B17', 'B23'].forEach(function (a) { sh.getRange(a).setNumberFormat('0%'); });
+  ['B12', 'B15', 'B17'].forEach(function (a) { sh.getRange(a).setNumberFormat('0%'); });
   ['B14', 'B16', 'B18'].forEach(function (a) { sh.getRange(a).setNumberFormat('0.00'); });
   sh.setColumnWidth(1, 380); sh.setColumnWidth(2, 120);
-  sh.getRange('A25').setWrap(true).setFontColor('#6b5a45');
+  sh.getRange('B24').setNumberFormat('0%');
+  sh.getRange('A26').setWrap(true).setFontColor('#6b5a45');
   ss.toast('已建立「' + SUMMARY_SHEET + '」', 'SEL 一月解盲', 5);
 }
 
@@ -275,6 +291,14 @@ function roleText_(w) {
   return [w.forMe.length ? '被感謝者' : '', w.written.length ? '留言者' : ''].filter(String).join('＋');
 }
 
+/** 這個人相關的感謝（自己寫的＋寫給他的，同一則只算一次）目前總共收到幾個溫暖 */
+function warmthOf_(db, w) {
+  const seen = {};
+  let n = 0;
+  w.written.concat(w.forMe).forEach(function (id) { if (!seen[id] && db.msgs[id]) { seen[id] = 1; n += db.msgs[id].l; } });
+  return n;
+}
+
 /** 組出要給同仁看的解盲內容 */
 function payload_(db, pid, w, row) {
   const r = db.claims[row];
@@ -288,11 +312,12 @@ function payload_(db, pid, w, row) {
   const mine = w.written.map(function (id) {
     const m = db.msgs[id];
     const to = db.map.filter(function (x) { return x.mid === id && x.pid; });
-    return { t: m.t, l: m.l, to: to.length, seen: to.filter(function (x) { return claimedPids[x.pid]; }).length };
+    return { t: m.t, n: m.n || '', k: m.k, l: m.l, to: to.length, seen: to.filter(function (x) { return claimedPids[x.pid]; }).length };
   });
   const serial = String(r[CL.SERIAL] || '');
   return {
-    role: String(r[CL.ROLE]), guess: String(r[CL.GUESS]), match: String(r[CL.MATCH]),
+    role: String(r[CL.ROLE]), guess: String(r[CL.GUESS]), result: String(r[CL.MATCH]),
+    warmth: warmthOf_(db, w), warmthAtReveal: Number(r[CL.TYPES]) || 0,
     forMe: forMe, mine: mine,
     surveyed: !!r[CL.QTIME], serial: serial, waitlist: serial.indexOf('候補') > -1, got: isShown_(r[CL.GOT]),
     pickup: { place: REVEAL.PICKUP_PLACE, time: REVEAL.PICKUP_TIME }
@@ -359,6 +384,7 @@ function reveal_(d) {
     return json_({
       ok: true, eligible: true, stage: stage,
       forMeCount: w.forMe.length, writtenCount: w.written.length,
+      mineText: w.written.map(function (id) { return db.msgs[id].t; }),   // 自己 12 月寫的感謝（本來就公開在聖誕樹上；溫暖數要猜完才揭曉）
       maskedName: maskName_(name),
       data: stage === 'new' ? null : payload_(db, pid, w, row)
     });
@@ -366,12 +392,11 @@ function reveal_(d) {
 
   if (d.action === 'reveal') {
     if (row < 0) {
-      if (!PAYOFF_TYPES[d.guess]) return json_({ ok: false, error: 'invalid' });
-      const types = [];
-      db.map.forEach(function (x) { if (x.pid === pid && w.forMe.indexOf(x.mid) > -1 && x.type && types.indexOf(x.type) < 0) types.push(x.type); });
-      const g = PAYOFF_TYPES[d.guess];
-      const match = !w.forMe.length ? '（只有留言）' : !types.length ? '（未標付出類型）' : types.indexOf(g) > -1 ? '猜中' : '盲點';
-      db.csh.appendRow([new Date(), pid, name, roleText_(w), g, types.join('、'), match, '', '', '', '', '', false, '']);
+      const gi = WARM_BUCKETS.map(function (x) { return x.k; }).indexOf(d.guess);
+      if (gi < 0) return json_({ ok: false, error: 'invalid' });
+      const actual = warmthOf_(db, w), ai = bucketOf_(actual);
+      const result = gi < ai ? '低估' : gi === ai ? '猜中' : '高估';
+      db.csh.appendRow([new Date(), pid, name, roleText_(w), WARM_BUCKETS[gi].t, actual, result, '', '', '', '', '', false, '']);
       db.csh.getRange(db.csh.getLastRow(), CL.GOT + 1).insertCheckboxes();
       db.claims = db.csh.getDataRange().getValues();
       row = db.claims.length - 1;
