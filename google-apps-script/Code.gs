@@ -83,6 +83,7 @@ function stats_() {
 /** GET：讀取所有「顯示」的留言 */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'stats') return stats_();
+  if (e && e.parameter && e.parameter.action === 'honor') return honor_();
   const values = getSheet_().getDataRange().getValues().slice(1);
   const items = values
     .filter(function (r) { return r[COL.ID] && isShown_(r[COL.SHOW]); })
@@ -99,7 +100,7 @@ function doGet(e) {
   return json_({ ok: true, items: items });
 }
 
-/** POST：新增 / 刪除自己的留言 */
+/** POST：新增留言、溫暖 +1；1 月解盲：verify / reveal / claim / visit（實作在 Reveal.gs） */
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
@@ -171,6 +172,8 @@ function doPost(e) {
       }
       return json_({ ok: false, error: 'not_found' });
     }
+
+    if (d.action === 'verify' || d.action === 'reveal' || d.action === 'claim' || d.action === 'visit') return reveal_(d);
 
     return json_({ ok: false, error: 'unknown_action' });
   } finally {
