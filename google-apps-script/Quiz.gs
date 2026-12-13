@@ -5,7 +5,7 @@
  * 共用同一份試算表、同一個 /exec 網址。
  *
  * 玩法：3 題情境快選 → 2 題成效 → 得到神隊友角色卡（不用填資料）
- *      → 想領便利貼再輸入人事號＋姓名：12 月留言者＝老朋友，直接配序號；其他人＝新面孔，限量先搶先贏。
+ *      → 想領小禮物再輸入人事號＋姓名：12 月留言者＝老朋友，直接配序號；其他人＝新面孔，限量先搶先贏。
  *
  * 會自動建立：「一月神隊友測驗」（每次測驗一列、領取紀錄）、「一月成效摘要」（選單一鍵建立，全是公式）
  */
@@ -16,7 +16,7 @@ const JAN = {
   TEST_PIDS: [],                           // 開放前可先測試領取的人事號，例如 ['A12345']
   PICKUP_PLACE: '（請填：領取窗口，例如 第一醫療大樓 B1 ○○櫃台）',
   PICKUP_TIME:  '（請填：領取時間，例如 1/31 前週一至週五 09:00–16:30）',
-  GIFT_TOTAL: 400,      // 1 月禮物：便利貼總份數（12 月的禮物是筆，另行發放）
+  GIFT_TOTAL: 400,      // 1 月小禮物總份數（12 月的小禮物另行發放）
   NEW_FACE_MIN: 100,   // 至少保留給新面孔的數量（12 月留言者最多拿 GIFT_TOTAL − NEW_FACE_MIN 份；12 月沒滿的名額自動釋出給新面孔）
   VERIFY_LIMIT: 8      // 同一個人事號 10 分鐘內最多嘗試幾次
 };
@@ -81,7 +81,7 @@ function buildJanSummary() {
     ['', ''],
     ['【領取】老朋友（12 月留言者）', '=COUNTIFS(' + Q + 'K:K,"老朋友",' + Q + 'L:L,"SEL-*")'],
     ['新面孔', '=COUNTIFS(' + Q + 'K:K,"新面孔",' + Q + 'L:L,"SEL-*")'],
-    ['候補（便利貼已發完）', '=COUNTIF(' + Q + 'L:L,"*候補*")'],
+    ['候補（小禮物已發完）', '=COUNTIF(' + Q + 'L:L,"*候補*")'],
     ['已實際領取', '=COUNTIF(' + Q + 'N:N,TRUE)'],
     ['', ''],
     ['【角色分布】' + BUDDY.cover, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.cover + '")'],
@@ -159,7 +159,7 @@ function penCounts_(rows, decCount) {
   return { oldN: oldN, newN: newN, oldCap: oldCap, newQuota: newQuota, newLeft: Math.max(0, newQuota - newN) };
 }
 
-/* ---------------- GET ?action=penstats：首頁顯示「新面孔限定便利貼還剩幾份」 ---------------- */
+/* ---------------- GET ?action=penstats：首頁顯示「新面孔限定小禮物還剩幾份」 ---------------- */
 
 function penStats_() {
   const cache = CacheService.getScriptCache();
