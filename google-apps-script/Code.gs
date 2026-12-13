@@ -105,6 +105,8 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
 
+  if (d.action === 'ev') return janEvent_(d);   // 1 月匿名互動計次（實作在 Quiz.gs，不排隊等鎖）
+
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return json_({ ok: false, error: 'busy' });
   try {

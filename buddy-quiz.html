@@ -210,6 +210,7 @@
       <h2 id="relay-title" class="serif text-center text-2xl sm:text-3xl font-bold text-[#1f4a36]">SEL 五寶接力地圖</h2>
       <p class="text-center text-base text-sub-text mb-6">一個月練一種能力，從 12 月一路接到 4 月。</p>
       <div id="relay" class="relay"></div>
+      <p class="text-center text-xs text-sub-text mt-8 leading-relaxed">🔒 本頁只以匿名方式統計瀏覽、作答與按鈕次數（不含姓名、人事號），合照不會上傳。<br>彙整後的數字將用於 SEL 活動成效評估與教學研究發表。</p>
     </section>
   </main>
 
@@ -284,6 +285,25 @@
       }, 500); });
       return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
     }
+    /* ================= 匿名互動計次（不含姓名／人事號；照片不上傳） =================
+       每台手機一個隨機「訪客代碼」，用來算：多少人打開、多少人做完、分享帶來多少人。 */
+    var VID = (function () { try { var v = localStorage.getItem('selBuddyVid'); if (!v) { v = Math.random().toString(36).slice(2, 10); localStorage.setItem('selBuddyVid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 9); } })();
+    var SRC = (function () {   // 這次是從哪裡來的：home 首頁 / share 同事分享 / 其他自訂（公告可用 ?from=line、?from=poster）
+      var m = location.search.match(/[?&]from=([a-z0-9_-]{1,20})/i), r = location.search.match(/[?&]r=([a-z0-9]{4,12})/i);
+      var v = m ? m[1].toLowerCase() : (/chimei\.org\.tw/.test(document.referrer) ? 'site' : (document.referrer ? 'web' : 'direct'));
+      try { var keep = sessionStorage.getItem('selBuddySrc'); if (keep && !m) return JSON.parse(keep); var o = { f: v, r: r && r[1] !== VID ? r[1] : '' }; sessionStorage.setItem('selBuddySrc', JSON.stringify(o)); return o; } catch (e) { return { f: v, r: '' }; }
+    })();
+    var sentOnce = {};
+    function track(ev, once) {
+      if (DEMO) return;
+      if (once) { if (sentOnce[ev]) return; sentOnce[ev] = 1; }
+      var body = JSON.stringify({ action: 'ev', ev: ev, vid: VID, from: SRC.f, ref: SRC.r, type: type || '', m: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'm' : 'd' });
+      try { if (navigator.sendBeacon && navigator.sendBeacon(API_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (e) {}
+      try { fetch(API_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }); } catch (e) {}
+    }
+    function shareURL() { return SHARE_URL + '?from=share&r=' + VID; }
+    track('open', true);
+
     function buddyOf(a) {
       var sc = {}, order = a.map(function (x, i) { return QUESTIONS[i].map[x]; });
       order.forEach(function (t) { sc[t] = (sc[t] || 0) + 1; });
@@ -317,6 +337,7 @@
     /* ================= 測驗 ================= */
     $('btn-start').addEventListener('click', start);
     function start() {
+      track('start', true);
       ans = []; first = ''; see = 0; step = 0;
       $('result').classList.add('hidden'); $('quiz').classList.remove('hidden');
       render(); $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -357,9 +378,9 @@
     function finish() {
       $('q-bar').style.width = '100%';
       $('q-box').innerHTML = '<p class="text-center text-lg font-bold text-[#6E46A8] py-10">🥟 包子正在幫你翻圖鑑…</p>';
-      api({ action: 'quiz', a: ans, first: first, see: see }).then(function (d) {
+      api({ action: 'quiz', a: ans, first: first, see: see, vid: VID, from: SRC.f, ref: SRC.r }).then(function (d) {
         if (!d || !d.ok) throw d;
-        qid = d.qid; type = TYPES[d.type] ? d.type : buddyOf(ans); showResult();
+        qid = d.qid; type = TYPES[d.type] ? d.type : buddyOf(ans); track('done'); showResult();
       }).catch(function (d) {
         // 連線失敗也照樣給圖卡（只是不能領小禮物）
         qid = ''; type = buddyOf(ans); showResult();
@@ -424,28 +445,29 @@
 
     /* ================= 分享／儲存 ================= */
     function dataToFile(u, name) { var b = atob(u.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new File([a], name, { type: 'image/png' }); }
-    function shareText() { return '我在同事眼裡是【' + TYPES[type].name + '】' + TYPES[type].emo + '！你是哪一種隱藏版神隊友？60 秒測測看 👉 ' + SHARE_URL; }
+    function shareText() { return '我在同事眼裡是【' + TYPES[type].name + '】' + TYPES[type].emo + '！你是哪一種隱藏版神隊友？60 秒測測看 👉 ' + shareURL(); }
     function share(u, name) {
       var file = u ? dataToFile(u, name) : null;
       if (navigator.canShare && file && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: shareText() }).catch(function () {});
-      if (navigator.share) return navigator.share({ text: shareText(), url: SHARE_URL }).catch(function () {});
-      window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(shareText()), '_blank');
+      if (navigator.share) return navigator.share({ text: shareText(), url: shareURL() }).catch(function () {});
+      window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(shareURL()) + '&text=' + encodeURIComponent(shareText()), '_blank');
       try { navigator.clipboard.writeText(shareText()); $('share-msg').textContent = '已複製分享文字，也可以直接貼到 LINE 群組！'; } catch (e) {}
     }
     function save(u, name) { var a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('share-msg').textContent = '如果沒有自動下載，手機請長按圖片儲存。'; }
-    $('btn-share').addEventListener('click', function () { share(cardURL, '神隊友圖鑑卡.png'); });
-    $('btn-save').addEventListener('click', function () { if (cardURL) save(cardURL, '神隊友圖鑑卡.png'); });
-    $('btn-photo-share').addEventListener('click', function () { share(photoURL, '神隊友合照.png'); });
-    $('btn-photo-save').addEventListener('click', function () { if (photoURL) save(photoURL, '神隊友合照.png'); });
+    $('btn-share').addEventListener('click', function () { track('share'); share(cardURL, '神隊友圖鑑卡.png'); });
+    $('btn-save').addEventListener('click', function () { if (cardURL) { track('save'); save(cardURL, '神隊友圖鑑卡.png'); } });
+    $('btn-photo-share').addEventListener('click', function () { track('photo_share'); share(photoURL, '神隊友合照.png'); });
+    $('btn-photo-save').addEventListener('click', function () { if (photoURL) { track('photo_save'); save(photoURL, '神隊友合照.png'); } });
 
     /* ================= 📸 鏡頭合照 ================= */
     var stream = null, facing = 'user', stScale = 1;
     function openCam() {
       var T = TYPES[type];
       $('ov-name').textContent = '【' + T.name + '】'; $('st-emo').textContent = T.emo;
+      track('cam_open');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('file-cam').click(); return; }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1600 } }, audio: false }).then(function (s) {
-        stream = s; var v = $('video'); v.srcObject = s; v.classList.toggle('mirror', facing === 'user');
+        track('cam_ok'); stream = s; var v = $('video'); v.srcObject = s; v.classList.toggle('mirror', facing === 'user');
         $('cam').classList.add('is-show'); document.body.style.overflow = 'hidden';
       }).catch(function () { $('file-cam').click(); }); // 沒有權限或不支援：改用手機內建相機
     }
@@ -498,11 +520,11 @@
     $('cam-shot').addEventListener('click', function () {
       var v = $('video'); if (!v.videoWidth) return;
       $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
-      compose(v, v.videoWidth, v.videoHeight, facing === 'user').then(function (u) { setTimeout(function () { closeCam(); showPhoto(u); }, 250); });
+      track('photo'); compose(v, v.videoWidth, v.videoHeight, facing === 'user').then(function (u) { setTimeout(function () { closeCam(); showPhoto(u); }, 250); });
     });
     // 不支援即時鏡頭的手機：用內建相機拍好再合成（包子放在右下角）
     $('file-cam').addEventListener('change', function () {
-      var f = this.files && this.files[0]; if (!f) return;
+      var f = this.files && this.files[0]; if (!f) return; track('photo');
       var img = new Image(); img.onload = function () {
         $('sticker').style.left = '58%'; $('sticker').style.top = '50%';
         var stage = $('stage'), shown = $('cam').classList.contains('is-show');

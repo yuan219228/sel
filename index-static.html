@@ -2470,7 +2470,7 @@
   <script>
     (function () {
       var JAN_SWITCH_AT = '2027-01-01T00:00:00+08:00';
-      var URL_JAN = 'buddy-quiz.html';
+      var URL_JAN = 'buddy-quiz.html?from=home';
       if (Date.now() < new Date(JAN_SWITCH_AT).getTime() && !/[?&]jan=1/.test(location.search)) return;
       // 換成乾淨的連結（不帶 12 月「打開活動視窗」的點擊事件）
       function swap(a) { var b = a.cloneNode(true); b.href = URL_JAN; a.parentNode.replaceChild(b, a); return b; }

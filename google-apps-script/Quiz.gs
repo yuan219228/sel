@@ -23,9 +23,14 @@ const JAN = {
 
 const QUIZ_SHEET = '一月神隊友測驗';
 const QUIZ_HEADERS = ['時間', '測驗ID', '角色', 'Q1 混亂時', 'Q2 同事撐不住', 'Q3 下班那刻', '第一次來小棧？', '看見價值(1-5)',
-  '人事號', '姓名', '身分', '領取序號', '領取時間', '已領取', '領取備註'];
-const QZ = { TIME: 0, QID: 1, TYPE: 2, A1: 3, A2: 4, A3: 5, FIRST: 6, SEE: 7, PID: 8, NAME: 9, ROLE: 10, SERIAL: 11, STIME: 12, GOT: 13, NOTE: 14 };
+  '人事號', '姓名', '身分', '領取序號', '領取時間', '已領取', '領取備註', '訪客代碼', '來源', '推薦人代碼'];
+const QZ = { TIME: 0, QID: 1, TYPE: 2, A1: 3, A2: 4, A3: 5, FIRST: 6, SEE: 7, PID: 8, NAME: 9, ROLE: 10, SERIAL: 11, STIME: 12, GOT: 13, NOTE: 14, VID: 15, FROM: 16, REF: 17 };
 const JAN_SUMMARY = '一月成效摘要';
+const EV_SHEET = '一月互動紀錄';   // 匿名：只有隨機訪客代碼，沒有姓名／人事號
+const EV_HEADERS = ['時間', '事件', '訪客代碼', '來源', '推薦人代碼', '角色', '裝置'];
+const EV_OK = ['open', 'start', 'done', 'share', 'save', 'cam_open', 'cam_ok', 'photo', 'photo_share', 'photo_save'];
+const EV_NAME = { open: '打開頁面', start: '開始測驗', done: '完成測驗', share: '分享圖鑑卡', save: '存圖鑑卡', cam_open: '按開鏡頭',
+  cam_ok: '鏡頭成功開啟', photo: '拍下合照', photo_share: '分享合照', photo_save: '存合照' };
 
 // 四種神隊友（前端 buddy-quiz.html 用同樣的 key）
 const BUDDY = { cover: '0.5 秒極速補位包', defuse: '高壓靜音拆彈包', warm: '情緒防波堤暖心包', ice: '氣氛急救破冰包' };
@@ -68,6 +73,9 @@ function buildJanSummary() {
   let sh = ss.getSheetByName(JAN_SUMMARY);
   if (sh) sh.clear(); else sh = ss.insertSheet(JAN_SUMMARY);
   const Q = "'" + QUIZ_SHEET + "'!";
+  getEvSheet_();
+  const E_ = "'" + EV_SHEET + "'!";
+  const uv_ = function (name) { return '=IFERROR(COUNTUNIQUE(FILTER(' + E_ + 'C2:C,' + E_ + 'B2:B="' + name + '")),0)'; };
   const rows = [
     ['📊 1 月《奇美隱藏版神隊友圖鑑》成效摘要（社會覺察）', ''],
     ['', ''],
@@ -87,14 +95,59 @@ function buildJanSummary() {
     ['【角色分布】' + BUDDY.cover, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.cover + '")'],
     [BUDDY.defuse, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.defuse + '")'],
     [BUDDY.warm, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.warm + '")'],
-    [BUDDY.ice, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.ice + '")']
+    [BUDDY.ice, '=COUNTIF(' + Q + 'C:C,"' + BUDDY.ice + '")'],
+    ['', ''],
+    ['【參與流程】（人數＝不重複訪客，匿名）', ''],
+    ['打開頁面', uv_('打開頁面')],
+    ['開始測驗', uv_('開始測驗')],
+    ['完成測驗', uv_('完成測驗')],
+    ['完成率（完成 ÷ 打開）', '=IFERROR(B24/B22,"")'],
+    ['分享圖鑑卡或合照', '=IFERROR(COUNTUNIQUE(FILTER(' + E_ + 'C2:C,(' + E_ + 'B2:B="分享圖鑑卡")+(' + E_ + 'B2:B="分享合照"))),0)'],
+    ['分享率（分享 ÷ 完成）', '=IFERROR(B26/B24,"")'],
+    ['按開鏡頭', uv_('按開鏡頭')],
+    ['拍下合照', uv_('拍下合照')],
+    ['', ''],
+    ['【擴散】從同事分享連結點進來的人', '=IFERROR(COUNTUNIQUE(FILTER(' + E_ + 'C2:C,' + E_ + 'B2:B="打開頁面",' + E_ + 'D2:D="share")),0)'],
+    ['　其中完成測驗', '=IFERROR(COUNTUNIQUE(FILTER(' + E_ + 'C2:C,' + E_ + 'B2:B="完成測驗",' + E_ + 'D2:D="share")),0)'],
+    ['擴散係數（分享帶來的人 ÷ 有分享的人）', '=IFERROR(B31/B26,"")'],
+    ['從首頁徽章／跑馬燈進來', '=IFERROR(COUNTUNIQUE(FILTER(' + E_ + 'C2:C,' + E_ + 'B2:B="打開頁面",' + E_ + 'D2:D="home")),0)'],
+    ['從其他管道進來（公告連結、直接打開等）', '=B22-B31-B34'],
+    ['手機打開比例', '=IFERROR(COUNTUNIQUE(FILTER(' + E_ + 'C2:C,' + E_ + 'B2:B="打開頁面",' + E_ + 'G2:G="手機"))/B22,"")']
   ];
   sh.getRange(1, 1, rows.length, 2).setValues(rows);
   sh.getRange('A1').setFontWeight('bold').setFontSize(14);
-  [4, 8, 11, 16].forEach(function (r) { sh.getRange(r, 1).setFontWeight('bold'); });
-  sh.getRange('B6').setNumberFormat('0%'); sh.getRange('B9').setNumberFormat('0%'); sh.getRange('B8').setNumberFormat('0.00');
+  [4, 8, 11, 16, 21, 31].forEach(function (r) { sh.getRange(r, 1).setFontWeight('bold'); });
+  ['B6', 'B9', 'B25', 'B27', 'B36'].forEach(function (a) { sh.getRange(a).setNumberFormat('0%'); });
+  sh.getRange('B8').setNumberFormat('0.00'); sh.getRange('B33').setNumberFormat('0.00');
   sh.setColumnWidth(1, 360); sh.setColumnWidth(2, 120);
   ss.toast('已建立「' + JAN_SUMMARY + '」', 'SEL 一月神隊友', 5);
+}
+
+/* ---------------- 匿名互動計次（POST action:'ev'） ----------------
+   不進全域鎖（流量大），每個訪客 10 分鐘最多 40 筆，避免灌票。 */
+
+function tag_(v, n) { return String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, n); }
+
+function getEvSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(EV_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(EV_SHEET);
+    sh.appendRow(EV_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, EV_HEADERS.length).setFontWeight('bold').setBackground('#E3F1F6');
+  }
+  return sh;
+}
+
+function janEvent_(d) {
+  const ev = String(d.ev || '');
+  const vid = tag_(d.vid, 12);
+  if (EV_OK.indexOf(ev) < 0 || vid.length < 4) return json_({ ok: false, error: 'invalid' });
+  if (!hit_('ev:' + vid, 40, 600) || !hit_('evrate', 1500, 60)) return json_({ ok: false, error: 'rate_limited' });
+  const type = BUDDY[d.type] ? BUDDY[d.type] : '';
+  getEvSheet_().appendRow([new Date(), EV_NAME[ev], vid, tag_(d.from, 20), tag_(d.ref, 12), type, d.m === 'm' ? '手機' : '電腦']);
+  return json_({ ok: true });
 }
 
 /* ---------------- 小工具 ---------------- */
@@ -186,7 +239,8 @@ function janPost_(d) {
     const qid = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
     const sh = getQuizSheet_();
     sh.appendRow([new Date(), qid, BUDDY[type], ANSWER_TEXT[0][a[0]], ANSWER_TEXT[1][a[1]], ANSWER_TEXT[2][a[2]],
-      d.first === 'yes' ? '第一次來' : '以前來過', Math.round(see), '', '', '', '', '', false, '']);
+      d.first === 'yes' ? '第一次來' : '以前來過', Math.round(see), '', '', '', '', '', false, '',
+      tag_(d.vid, 12), tag_(d.from, 20), tag_(d.ref, 12)]);
     sh.getRange(sh.getLastRow(), QZ.GOT + 1).insertCheckboxes();
     return json_({ ok: true, qid: qid, type: type });
   }
