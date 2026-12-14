@@ -48,11 +48,7 @@ const ANSWER_TEXT = [
 
 /* ---------------- 管理者選單 ---------------- */
 
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('🥟 SEL 一月神隊友')
-    .addItem('建立／更新「一月成效摘要」', 'buildJanSummary')
-    .addToUi();
-}
+// 管理者選單統一寫在 Code.gs 的 onOpen（「🥟 SEL 小棧」）。
 
 function getQuizSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();

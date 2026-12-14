@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小包子郵差｜奇美醫院 SEL 學習小棧</title>
+  <meta name="description" content="寫一張感謝卡，小包子郵差幫你送到同事手上。1 月，把那句還沒說出口的謝謝寄出去。" />
+  <meta property="og:title" content="小包子郵差：把一句謝謝，送到對方手上｜奇美 SEL 學習小棧" />
+  <meta property="og:description" content="寫給一位你想謝謝的同事，小包子郵差幫你送。被越多人感謝，收到的禮物越大！" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { cream: '#FFF8F0', 'muted-orange': '#F4A261', 'warm-text': '#3D3D3D', 'sub-text': '#6B7280' },
+      fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'] } } } };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans TC', sans-serif; background: #FFF8F0; color: #3D3D3D; line-height: 1.7; font-size: 17px; overflow-x: clip; }
+    h1, h2, h3 { text-wrap: balance; }
+    :root { --forest: #1f4a36; --gold: #c9a052; --gold-l: #f1dca2; --ink: #3b2f25; --terra: #B4561C; --terra-d: #8E3F10; --terra-l: #FBE9DC; }
+    .serif { font-family: 'Noto Serif TC', serif; }
+    .hand { font-family: 'LXGW WenKai TC', 'Noto Serif TC', serif; }
+
+    .hero { background:
+        radial-gradient(ellipse 55% 50% at 50% 0%, rgba(255, 220, 150, .3) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 70% at 100% 100%, rgba(244, 162, 97, .35) 0%, transparent 70%),
+        linear-gradient(165deg, #2c6249 0%, #1f4a36 55%, #3a2a1c 100%); }
+    .frame { position: absolute; inset: 12px; border: 1px solid rgba(241, 220, 162, .35); border-radius: 18px; pointer-events: none; }
+    .gold-text { background: linear-gradient(180deg, #fff6d8 0%, #f1dca2 40%, #d8b064 75%, #f3e2b3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .bun-float { animation: bunFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 14px 18px rgba(0,0,0,.3)); }
+    @keyframes bunFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+    .env { position: absolute; right: -6px; bottom: 18%; font-size: 54px; transform: rotate(12deg); animation: fly 3.2s ease-in-out infinite; }
+    @keyframes fly { 0%, 100% { transform: translate(0,0) rotate(12deg); } 50% { transform: translate(8px,-12px) rotate(4deg); } }
+
+    .paper { background: linear-gradient(180deg, #fffdf8 0%, #fdf5e6 100%); border: 1px solid #ecdcbc; border-radius: 24px; position: relative;
+      box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(60, 40, 10, .35), 0 4px 12px rgba(60, 40, 10, .06); }
+    .btn-main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 30px; border-radius: 9999px; color: #fff; font-weight: 800; letter-spacing: .04em;
+      background: linear-gradient(180deg, #d0743a 0%, #a24c16 100%); box-shadow: 0 8px 18px -6px rgba(162, 76, 22, .6); transition: transform .2s, filter .2s; }
+    .btn-main:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .btn-main:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn-gold { background: linear-gradient(180deg, #f3d488 0%, #d8a945 100%); color: #3b2a08; box-shadow: 0 8px 18px -6px rgba(160, 110, 20, .6); }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 20px; border-radius: 9999px; border: 1.5px solid #e3d2b0; color: #7a5a30; font-weight: 700; background: #fffdf9; transition: all .2s; }
+    .btn-ghost:hover { border-color: var(--gold); background: #fff6e2; }
+    .field { width: 100%; border: 1px solid #e3d2b0; background: #fffdf9; border-radius: 12px; color: var(--ink); padding: 12px 14px; font-size: 17px; }
+    .field:focus { outline: none; border-color: var(--terra); box-shadow: 0 0 0 4px rgba(180, 86, 28, .15); }
+    label.lb { display: block; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+
+    .steps-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .steps-bar i { height: 8px; border-radius: 9999px; background: #ecdcbc; transition: background .3s; }
+    .steps-bar i.on { background: linear-gradient(90deg, #e08a4a, var(--terra)); }
+    .pane { display: none; } .pane.is-show { display: block; animation: slideIn .35s ease both; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+    .chip { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 9999px; border: 1.5px solid #ecdcbc; background: #fffdf9; font-size: 15px; font-weight: 600; color: var(--ink); transition: all .15s; text-align: left; }
+    .chip:hover { border-color: #e0a77c; background: #fff6ef; }
+    .styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .styles button { border: 2px solid #ecdcbc; border-radius: 16px; background: #fffdf9; padding: 6px 2px 4px; font-size: 12px; font-weight: 700; line-height: 1.2; color: #6b5a44; }
+    .styles button img { height: 54px; margin: 0 auto 2px; object-fit: contain; }
+    .styles button.is-pick { border-color: var(--terra); background: var(--terra-l); color: var(--terra-d); }
+    .seg { display: inline-flex; border: 1.5px solid #e3d2b0; border-radius: 9999px; overflow: hidden; }
+    .seg button { padding: 8px 18px; font-weight: 700; font-size: 15px; color: #7a5a30; background: #fffdf9; }
+    .seg button.is-pick { background: var(--terra); color: #fff; }
+
+    .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .scale button { min-height: 66px; border: 1.5px solid #ecdcbc; border-radius: 16px; background: #fffdf9; font-weight: 800; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+    .scale button small { font-size: 11px; font-weight: 600; color: #a8977d; }
+    .scale button:hover { border-color: #e0a77c; }
+    .scale button.is-pick { background: var(--terra); border-color: var(--terra); color: #fff; }
+    .scale button.is-pick small { color: #ffe2cc; }
+
+    /* 卡片預覽 */
+    .card-pv { position: relative; border-radius: 20px; overflow: hidden; background: #fffaf0; border: 1px solid #ecd9b4;
+      box-shadow: 0 20px 40px -22px rgba(80,40,10,.6); padding: 20px 22px 18px 22px; min-height: 230px; }
+    .card-pv::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; background: repeating-linear-gradient(135deg, #c8463d 0 14px, #fffaf0 14px 22px, #2a86a8 22px 36px, #fffaf0 36px 44px); }
+    .card-pv .pv-bun { position: absolute; right: 10px; bottom: 8px; width: 78px; opacity: .95; }
+    .card-pv .pv-to { font-weight: 800; color: var(--terra-d); margin-top: 6px; }
+    .card-pv .pv-msg { font-size: 22px; line-height: 1.6; color: #3b2f25; margin: 10px 84px 12px 0; white-space: pre-wrap; word-break: break-word; min-height: 70px; }
+    .card-pv .pv-from { color: #8a7458; font-size: 15px; }
+    .stamp { position: absolute; right: 14px; top: 20px; width: 62px; height: 72px; border: 2px dashed #d6b98a; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #b08a55; font-weight: 800; text-align: center; line-height: 1.2; background: #fff6e6; }
+
+    .ticket { position: relative; border-radius: 22px; overflow: hidden; color: #fff8e6; background: radial-gradient(ellipse 60% 60% at 100% 0%, rgba(244,162,97,.45), transparent 70%), linear-gradient(160deg, #2c6249 0%, #1f4a36 60%, #143326 100%); box-shadow: 0 24px 48px -20px rgba(20,51,38,.7); }
+    .serial { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(34px, 9vw, 50px); font-weight: 800; letter-spacing: .12em; color: #f1dca2; }
+    .vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; }
+    .vs .n { font-family: 'Noto Serif TC', serif; font-size: 46px; font-weight: 900; line-height: 1; }
+    .pop-in { animation: popIn .55s cubic-bezier(.3,1.4,.5,1) both; }
+    @keyframes popIn { from { opacity: 0; transform: scale(.85) rotate(-3deg); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+
+  <nav class="bg-white/95 backdrop-blur-sm border-b border-amber-100 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex items-center justify-between h-16 sm:h-20">
+      <a href="index-static.html" class="flex items-center gap-3">
+        <img src="./public/chimei-logo.png" alt="奇美醫療財團法人奇美醫院" class="h-10 sm:h-12 w-auto object-contain" />
+        <span class="hidden sm:block font-semibold text-warm-text text-lg">SEL<span class="text-muted-orange">學習小棧</span></span>
+      </a>
+      <div class="flex items-center gap-1">
+        <a href="#recv" class="px-3 sm:px-4 py-2 rounded-full text-base font-medium text-sub-text hover:bg-amber-50">📬 收到卡了</a>
+        <a href="index-static.html" class="px-3 sm:px-4 py-2 rounded-full text-base font-medium text-sub-text hover:bg-amber-50">回首頁</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ==================== 首屏 ==================== -->
+    <header class="hero relative overflow-hidden text-white">
+      <div class="frame"></div>
+      <div class="relative max-w-5xl mx-auto px-6 sm:px-10 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col md:flex-row items-center gap-6 md:gap-10">
+        <div class="flex-1 text-center md:text-left">
+          <div class="flex flex-wrap gap-2 justify-center md:justify-start mb-4">
+            <span class="bg-white/10 border border-white/25 text-[#f1dca2] text-sm font-bold px-4 py-1.5 rounded-full">🧩 1 月核心能力：人際技巧</span>
+            <span id="win-badge" class="bg-[#B4561C] text-white text-sm font-bold px-4 py-1.5 rounded-full shadow">✉️ 1/4–1/18 開放寄卡</span>
+          </div>
+          <p class="text-[#f1dca2] font-bold tracking-wider mb-2">奇美醫院 SEL 學習小棧・新年感謝郵差</p>
+          <h1 class="serif text-[2.1rem] sm:text-5xl font-black leading-tight mb-3"><span class="gold-text">小包子郵差<br />把謝謝送到對方手上</span></h1>
+          <p class="text-white/85 text-base sm:text-lg leading-relaxed mb-6">寫一張卡給你想謝謝的同事，<b class="text-[#f1dca2]">小包子郵差幫你送到</b>。<br class="hidden sm:block" />被越多人感謝，收到的禮物越大！</p>
+          <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+            <a href="#send" id="btn-go" class="btn-main btn-gold text-lg">✉️ 寫一張卡</a>
+            <a href="#recv" class="btn-ghost" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)">📬 我收到卡了</a>
+          </div>
+          <p id="stat" class="text-white/70 text-sm mt-4"></p>
+        </div>
+        <div class="relative w-44 sm:w-56 flex-shrink-0">
+          <img src="./public/xmas-bun-4.png" alt="人際技巧小包子郵差" class="bun-float w-full" />
+          <span class="env" aria-hidden="true">💌</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 怎麼玩 ==================== -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-10">
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="paper p-5"><p class="text-2xl mb-1">✍️</p><h3 class="font-bold text-lg text-[#1f4a36]">1. 寫卡（1/4–1/18）</h3><p class="text-sub-text text-base">選一位同事、寫一句謝謝；也可以用 12 月的筆寫紙卡投郵筒。</p></div>
+        <div class="paper p-5"><p class="text-2xl mb-1">🥟</p><h3 class="font-bold text-lg text-[#1f4a36]">2. 包子郵差送達</h3><p class="text-sub-text text-base">1 月底通知收件人。1 人感謝基本禮、2 人中等禮、3 人以上高等禮。</p></div>
+        <div class="paper p-5"><p class="text-2xl mb-1">💛</p><h3 class="font-bold text-lg text-[#1f4a36]">3. 收卡＋揭曉</h3><p class="text-sub-text text-base">收件人領卡後填心情，看看「寄件人以為你會多開心」和你實際的差距。</p></div>
+      </div>
+    </section>
+
+    <!-- ==================== 寄卡 ==================== -->
+    <section id="send" class="max-w-3xl mx-auto px-4 sm:px-6 py-10 scroll-mt-20">
+      <div class="paper p-5 sm:p-8">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="serif text-2xl sm:text-3xl font-bold text-[#1f4a36]">✉️ 寫一張感謝卡</h2>
+          <span id="step-no" class="text-sm font-bold text-[#B4561C]">1 / 4</span>
+        </div>
+        <div class="steps-bar mb-6" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+        <p id="send-closed" class="hidden rounded-2xl bg-[#FBE9DC] text-[#8E3F10] font-semibold p-4 mb-4"></p>
+
+        <form id="f-send" novalidate>
+          <!-- 1 收件人 -->
+          <div class="pane is-show" data-p="0">
+            <p class="text-sub-text mb-4">想謝謝誰？填對姓名和單位，包子郵差才找得到 TA。</p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="lb" for="to-name">收件人姓名</label><input id="to-name" class="field" maxlength="30" autocomplete="off" placeholder="例如 林大華" /></div>
+              <div><label class="lb" for="to-unit">收件人單位</label><input id="to-unit" class="field" maxlength="40" autocomplete="off" placeholder="例如 5B 病房、檢驗科" /></div>
+            </div>
+            <p class="mt-4 rounded-2xl bg-[#fff6e2] border border-[#f0dcaa] p-3 text-base">💡 <b>小任務：</b>寫給一位<b>還沒參加過 SEL 小棧</b>的同事吧！一張卡，就能把 TA 帶進來。</p>
+          </div>
+
+          <!-- 2 卡片 -->
+          <div class="pane" data-p="1">
+            <p class="font-bold mb-2">點一句當開頭，或自己寫（小撇步：對誰說・TA 做了什麼・帶給你什麼）</p>
+            <div id="chips" class="flex flex-wrap gap-2 mb-3"></div>
+            <label class="lb sr-only" for="msg">卡片內容</label>
+            <textarea id="msg" class="field hand" rows="4" maxlength="150" placeholder="謝謝你……" style="font-size:19px"></textarea>
+            <p class="text-right text-sm text-sub-text"><span id="msg-n">0</span> / 150</p>
+            <p class="font-bold mt-3 mb-2">選一隻包子郵差</p>
+            <div id="styles" class="styles"></div>
+            <div class="flex items-center gap-3 mt-4 flex-wrap"><span class="font-bold">署名方式</span>
+              <div class="seg" role="group" aria-label="署名方式"><button type="button" data-sign="name" class="is-pick">寫我的名字</button><button type="button" data-sign="anon">匿名</button></div>
+            </div>
+            <p class="font-bold mt-5 mb-2">卡片預覽</p>
+            <div class="card-pv">
+              <div class="stamp">SEL<br>小包子<br>郵差</div>
+              <p class="pv-to">To：<span id="pv-to">（收件人）</span></p>
+              <p class="pv-msg hand" id="pv-msg">謝謝你……</p>
+              <p class="pv-from">From：<span id="pv-from">（你的名字）</span></p>
+              <img id="pv-bun" class="pv-bun" src="./public/xmas-bun-4.png" alt="" />
+            </div>
+          </div>
+
+          <!-- 3 心情 -->
+          <div class="pane" data-p="2">
+            <p class="text-sub-text mb-4">寄出前，先記下你的心情。收件人領卡後也會填，我們再一起揭曉差距。</p>
+            <p class="font-bold mb-2">你現在的心情？</p>
+            <div class="scale mb-5" data-q="mood"></div>
+            <p class="font-bold mb-2">你猜 TA 收到這張卡，會<b class="text-[#B4561C]">多開心</b>？</p>
+            <div class="scale mb-5" data-q="exp_happy"></div>
+            <p class="font-bold mb-2">你猜 TA 會<b class="text-[#B4561C]">多驚訝</b>？</p>
+            <div class="scale" data-q="exp_surp"></div>
+          </div>
+
+          <!-- 4 寄件人 -->
+          <div class="pane" data-p="3">
+            <p class="text-sub-text mb-4">最後留下你的資料（只給主辦單位核對，不會印在卡上；選匿名就完全不出現名字）。</p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="lb" for="from-pid">你的人事號</label><input id="from-pid" class="field" maxlength="20" autocomplete="off" inputmode="text" placeholder="例如 A12345" /></div>
+              <div><label class="lb" for="from-name">你的姓名</label><input id="from-name" class="field" maxlength="30" autocomplete="name" placeholder="請填全名" /></div>
+            </div>
+            <label class="flex items-start gap-3 mt-4 text-base cursor-pointer"><input id="agree" type="checkbox" class="mt-1.5 w-5 h-5 accent-[#B4561C]" />
+              <span>我同意提供上述資料，作為本活動寄送、領取核對與<b>匿名統計</b>（活動成效評估與教學研究）使用，僅限主辦單位、不對外公開。</span></label>
+          </div>
+
+          <p id="send-err" class="text-sm font-semibold text-[#c8463d] min-h-[1.5rem] mt-4" role="status"></p>
+          <div class="flex items-center justify-between gap-3 mt-2">
+            <button type="button" id="btn-prev" class="btn-ghost invisible">← 上一步</button>
+            <button type="button" id="btn-next" class="btn-main">下一步 →</button>
+          </div>
+        </form>
+
+        <!-- 寄出成功 -->
+        <div id="sent" class="hidden">
+          <p class="text-lg mb-4">💌 <b>寄出成功！</b>小包子郵差已經收下你的卡，1 月底會送到 <b id="sent-to"></b> 手上。</p>
+          <div class="ticket p-6 text-center pop-in">
+            <p class="text-sm text-[#f1dca2]/80 font-bold tracking-widest">卡片編號</p>
+            <div id="sent-code" class="serial my-2"></div>
+            <p class="text-sm text-white/80">收件人領卡時會看到這個編號。你不用做任何事，等包子郵差送達就好。</p>
+          </div>
+          <p id="sent-left" class="text-sm text-sub-text mt-3 text-center"></p>
+          <div class="flex flex-wrap gap-3 justify-center mt-5">
+            <button id="btn-again" class="btn-main" type="button">✉️ 再寫一張</button>
+            <button id="btn-share" class="btn-ghost" type="button">📤 邀同事也來寄卡</button>
+          </div>
+          <p id="share-msg" class="text-sm text-center text-sub-text mt-2 min-h-[1.25rem]"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 收卡 ==================== -->
+    <section id="recv" class="max-w-3xl mx-auto px-4 sm:px-6 pb-12 scroll-mt-20">
+      <div class="paper p-5 sm:p-8">
+        <h2 class="serif text-2xl sm:text-3xl font-bold text-[#1f4a36] mb-1">📬 收到卡了嗎？</h2>
+        <p class="text-sub-text mb-5"><span id="recv-when">1/25 起</span>開放查詢與領取。領取時請帶員工證。</p>
+
+        <div class="grid sm:grid-cols-2 gap-6">
+          <form id="f-look" class="rounded-2xl bg-[#fffdf9] border border-[#ecdcbc] p-4" novalidate>
+            <h3 class="font-bold text-lg text-[#1f4a36] mb-2">🔎 有沒有我的卡？</h3>
+            <label class="lb" for="lk-name">你的姓名</label><input id="lk-name" class="field mb-3" maxlength="30" autocomplete="name" />
+            <label class="lb" for="lk-unit">你的單位</label><input id="lk-unit" class="field mb-3" maxlength="40" />
+            <button class="btn-ghost w-full" type="submit" id="btn-look">查詢</button>
+            <p id="lk-out" class="text-base mt-3 min-h-[1.5rem]" role="status"></p>
+          </form>
+
+          <form id="f-recv" class="rounded-2xl bg-[#fffdf9] border border-[#ecdcbc] p-4" novalidate>
+            <h3 class="font-bold text-lg text-[#1f4a36] mb-2">💛 領到卡了：填收禮心情</h3>
+            <label class="lb" for="rc-codes">卡片上的編號（多張用逗號隔開）</label><input id="rc-codes" class="field mb-3" placeholder="例如 P-K7HMX" autocomplete="off" />
+            <label class="lb" for="rc-pid">你的人事號</label><input id="rc-pid" class="field mb-3" maxlength="20" autocomplete="off" />
+            <p class="text-sub-text text-sm">按下一步，用 30 秒填 4 題。</p>
+            <button class="btn-main w-full mt-2" type="submit">下一步 →</button>
+          </form>
+        </div>
+
+        <div id="recv-q" class="hidden mt-6">
+          <p class="font-bold mb-2">你現在的心情？</p><div class="scale mb-5" data-q="r_mood"></div>
+          <p class="font-bold mb-2">收到這張卡，你有<b class="text-[#B4561C]">多開心</b>？</p><div class="scale mb-5" data-q="r_happy"></div>
+          <p class="font-bold mb-2">收到這張卡，你有<b class="text-[#B4561C]">多驚訝</b>？</p><div class="scale mb-5" data-q="r_surp"></div>
+          <p class="font-bold mb-2">這是你第一次參加 SEL 學習小棧的活動嗎？</p>
+          <div class="seg mb-4" role="group" aria-label="第一次參加"><button type="button" data-first="yes">是，第一次</button><button type="button" data-first="no">以前參加過</button></div>
+          <p id="recv-err" class="text-sm font-semibold text-[#c8463d] min-h-[1.25rem]" role="status"></p>
+          <button id="btn-recv" class="btn-main" type="button">送出並揭曉 ✨</button>
+        </div>
+
+        <div id="recv-out" class="hidden mt-6"></div>
+      </div>
+    </section>
+
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16">
+      <p id="demo-note" class="hidden text-center text-sm rounded-2xl bg-[#fff6e2] border border-[#f0dcaa] p-3 mb-4"></p>
+      <p class="text-center text-xs text-sub-text leading-relaxed">🔒 寄件人與收件人資料只給主辦單位做寄送與領取核對，活動結束後刪除。<br>本頁另以匿名方式統計瀏覽與按鈕次數（不含姓名、人事號）；彙整後的數字將用於 SEL 活動成效評估與教學研究發表。</p>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    /* ================= 設定 ================= */
+    // 與 12 月聖誕感恩活動同一個網址（同一份試算表）。留空 = 預覽模式（假資料、不寫入）。
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzepnPypiyPFafEPY65bxo_NENUwkpmKe_EhIvVBVcXc2ZsYz_lqKZ-m-ZyBZjtKoCn/exec';
+    var SHARE_URL = 'https://www.chimei.org.tw/main/cmh_department/59400/SEL/postman.html';
+    var DEMO = !API_URL || /[?&]demo=1/.test(location.search);
+
+    var CHIPS = ['謝謝你那天幫我補位，', '謝謝你在我最忙的時候接住了我，', '謝謝你總是笑著說「沒問題」，', '謝謝你耐心教我，', '有你在的班，再累都安心。', '謝謝你默默把事情做好，'];
+    var STYLES = [['orange', 'xmas-bun-4', '人際技巧'], ['red', 'xmas-bun-1', '自我覺察'], ['purple', 'xmas-bun-3', '社會覺察'], ['blue', 'xmas-bun-2', '自我管理'], ['green', 'xmas-bun-5', '負責決策']];
+    var FACES = { mood: ['😣', '😕', '🙂', '😊', '😄'], exp_happy: ['🙂', '😊', '😄', '🥰', '🤩'], exp_surp: ['😐', '🙂', '😮', '😲', '🤯'] };
+    FACES.r_mood = FACES.mood; FACES.r_happy = FACES.exp_happy; FACES.r_surp = FACES.exp_surp;
+    var LABELS = { mood: ['很差', '', '普通', '', '很好'], exp_happy: ['一點點', '', '開心', '', '超開心'], exp_surp: ['不驚訝', '', '有點', '', '超驚訝'] };
+    LABELS.r_mood = LABELS.mood; LABELS.r_happy = LABELS.exp_happy; LABELS.r_surp = LABELS.exp_surp;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var st = { style: 'orange', anon: false }, score = {}, step = 0, rFirst = '';
+
+    /* ================= 匿名計次 ================= */
+    var VID = (function () { try { var v = localStorage.getItem('selPostVid'); if (!v) { v = Math.random().toString(36).slice(2, 10); localStorage.setItem('selPostVid', v); } return v; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 9); } })();
+    var SRC = (function () {
+      var m = location.search.match(/[?&]from=([a-z0-9_-]{1,20})/i), r = location.search.match(/[?&]r=([a-z0-9]{4,12})/i);
+      var v = m ? m[1].toLowerCase() : (/chimei\.org\.tw/.test(document.referrer) ? 'site' : (document.referrer ? 'web' : 'direct'));
+      try { var keep = sessionStorage.getItem('selPostSrc'); if (keep && !m) return JSON.parse(keep); var o = { f: v, r: r && r[1] !== VID ? r[1] : '' }; sessionStorage.setItem('selPostSrc', JSON.stringify(o)); return o; } catch (e) { return { f: v, r: '' }; }
+    })();
+    var once = {};
+    function track(ev, one) {
+      if (DEMO) return; if (one) { if (once[ev]) return; once[ev] = 1; }
+      var body = JSON.stringify({ action: 'post_ev', ev: ev, vid: VID, from: SRC.f, ref: SRC.r, m: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'm' : 'd' });
+      try { if (navigator.sendBeacon && navigator.sendBeacon(API_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (e) {}
+      try { fetch(API_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }); } catch (e) {}
+    }
+    track('open', true);
+
+    /* ================= 連線 ================= */
+    var demo = { n: 0, sent: {}, cards: { 'P-DEMO1': { h: 3, s: 2 }, 'P-DEMO2': { h: 2, s: 2 } } };
+    function api(body) {
+      if (DEMO) return new Promise(function (ok) { setTimeout(function () {
+        if (body.action === 'post_send') { demo.n++; var c = 'P-' + 'ACDEFHJKMNPRTUVWXY3479'.split('').sort(function () { return Math.random() - .5; }).slice(0, 5).join('');
+          return ok({ ok: true, code: c, left: 10 - demo.n, pickup: { from: '2027-01-25T08:00:00+08:00' } }); }
+        if (body.action === 'post_lookup') return ok({ ok: true, count: /林/.test(body.name) ? 2 : 0, pickup: { place: '（預覽）第一醫療大樓 B1 ○○櫃台', time: '（預覽）1/25–1/29 12:00–13:30' } });
+        if (body.action === 'post_recv') { var g = body.codes.filter(function (c) { return demo.cards[c]; }).map(function (c) { return { code: c, happy: demo.cards[c].h, surp: demo.cards[c].s }; });
+          return ok(g.length ? { ok: true, done: g.map(function (x) { return x.code; }), guess: g, missing: [] } : { ok: false, error: 'no_card' }); }
+      }, 450); });
+      return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+    }
+    var fmtD = function (iso) { var d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate(); };
+    var ERR = { invalid: '資料不完整，請再檢查一次。', self: '不能寄給自己喔，想謝謝誰呢？', dupe: '這張卡你已經寄過了。', rate_limited: '太多次了，請 10 分鐘後再試。', busy: '同時太多人在寄，請幾秒後再按一次。',
+      no_card: '找不到這個卡片編號，請再對一次（P- 開頭）。', already: '這張卡已經填過收禮心情了，謝謝你！', unknown_action: '功能尚未開通（後台還沒更新），請稍後再來。' };
+    function errText(d) {
+      if (!d) return '連線失敗，請檢查網路後再試一次。';
+      if (d.error === 'not_yet') return '還沒開放喔！' + (d.from ? fmtD(d.from) + ' 起開放。' : '');
+      if (d.error === 'closed') return '這個階段已經截止，謝謝你的參與 🥟';
+      if (d.error === 'too_many') return '每人最多寄 ' + d.max + ' 張，謝謝你這麼多的感謝！';
+      return ERR[d.error] || '發生錯誤，請稍後再試。';
+    }
+
+    // 狀態與統計
+    function applyStats(d) {
+      if (d.cards) $('stat').textContent = '已有 ' + d.senders + ' 位同仁寄出 ' + d.cards + ' 張卡，送給 ' + d.recipients + ' 位同事';
+      if (d.recvFrom) $('recv-when').textContent = fmtD(d.recvFrom) + ' 起';
+      if (d.send === 'not_yet') { $('win-badge').textContent = '✉️ ' + fmtD(d.sendFrom) + ' 開放寄卡'; }
+      if (d.send === 'closed') { $('win-badge').textContent = '📮 寄卡已截止，準備送達中'; $('send-closed').textContent = '寄卡已在 ' + fmtD(d.sendUntil) + ' 截止，謝謝大家！收到卡的同仁請往下看「收到卡了嗎？」。'; $('send-closed').classList.remove('hidden'); $('f-send').classList.add('hidden'); }
+      if (d.recv === 'open') $('win-badge').textContent = '📬 包子郵差送達中：快查查有沒有你的卡';
+    }
+    if (DEMO) applyStats({ cards: 128, senders: 97, recipients: 84, send: 'open' });
+    else fetch(API_URL + '?action=poststats&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok) applyStats(d); }).catch(function () {});
+
+    /* ================= 寄卡表單 ================= */
+    CHIPS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
+      b.onclick = function () { var m = $('msg'); m.value = (m.value ? m.value.replace(/\s+$/, '') + '' : '') + c; m.dispatchEvent(new Event('input')); m.focus(); }; $('chips').appendChild(b); });
+    STYLES.forEach(function (s, i) { var b = document.createElement('button'); b.type = 'button'; b.dataset.s = s[0]; if (!i) b.className = 'is-pick';
+      b.innerHTML = '<img src="./public/' + s[1] + '.png" alt="">' + s[2];
+      b.onclick = function () { st.style = s[0]; [].forEach.call($('styles').children, function (x) { x.classList.toggle('is-pick', x === b); }); $('pv-bun').src = './public/' + s[1] + '.png'; };
+      $('styles').appendChild(b); });
+    [].forEach.call(document.querySelectorAll('[data-sign]'), function (b) { b.onclick = function () { st.anon = b.dataset.sign === 'anon';
+      [].forEach.call(document.querySelectorAll('[data-sign]'), function (x) { x.classList.toggle('is-pick', x === b); }); preview(); }; });
+    [].forEach.call(document.querySelectorAll('.scale'), function (box) {
+      var q = box.dataset.q;
+      for (var i = 1; i <= 5; i++) (function (v) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', v + ' 分');
+        b.innerHTML = FACES[q][v - 1] + '<small>' + v + (LABELS[q][v - 1] ? ' ' + LABELS[q][v - 1] : '') + '</small>';
+        b.onclick = function () { score[q] = v; [].forEach.call(box.children, function (x) { x.classList.toggle('is-pick', x === b); }); };
+        box.appendChild(b);
+      })(i);
+    });
+    function preview() {
+      $('pv-to').textContent = ($('to-name').value.trim() || '（收件人）') + ($('to-unit').value.trim() ? '・' + $('to-unit').value.trim() : '');
+      $('pv-msg').textContent = $('msg').value.trim() || '謝謝你……';
+      $('pv-from').textContent = st.anon ? '一位想謝謝你的同事' : ($('from-name').value.trim() || '（你的名字）');
+      $('msg-n').textContent = $('msg').value.length;
+    }
+    ['to-name', 'to-unit', 'msg', 'from-name'].forEach(function (id) { $(id).addEventListener('input', preview); });
+
+    function check(p) {
+      if (p === 0) { if (!$('to-name').value.trim()) return ['請填收件人姓名', 'to-name']; if (!$('to-unit').value.trim()) return ['請填收件人單位', 'to-unit']; }
+      if (p === 1) { if ($('msg').value.trim().length < 4) return ['請寫一句謝謝（至少 4 個字）', 'msg']; }
+      if (p === 2) { if (!score.mood || !score.exp_happy || !score.exp_surp) return ['三題都點一下喔', null]; }
+      if (p === 3) { if (!$('from-pid').value.trim()) return ['請填你的人事號', 'from-pid']; if (!$('from-name').value.trim()) return ['請填你的姓名', 'from-name'];
+        if ($('to-name').value.replace(/\s/g, '') === $('from-name').value.replace(/\s/g, '')) return ['不能寄給自己喔', 'to-name'];
+        if (!$('agree').checked) return ['請勾選同意', 'agree']; }
+      return null;
+    }
+    function go(p) {
+      step = p;
+      [].forEach.call(document.querySelectorAll('#f-send .pane'), function (x) { x.classList.toggle('is-show', +x.dataset.p === p); });
+      [].forEach.call(document.querySelectorAll('.steps-bar i'), function (x, i) { x.classList.toggle('on', i <= p); });
+      $('step-no').textContent = (p + 1) + ' / 4';
+      $('btn-prev').classList.toggle('invisible', p === 0);
+      $('btn-next').textContent = p === 3 ? '💌 寄出' : '下一步 →';
+      $('send-err').textContent = ''; preview();
+    }
+    $('btn-prev').onclick = function () { if (step > 0) go(step - 1); };
+    $('btn-next').onclick = function () {
+      var e = check(step); if (e) { $('send-err').textContent = e[0]; if (e[1]) $(e[1]).focus(); return; }
+      if (step === 0) track('start', true);
+      if (step < 3) { go(step + 1); $('send').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      var btn = $('btn-next'); btn.disabled = true; btn.textContent = '寄送中…';
+      api({ action: 'post_send', to_name: $('to-name').value.trim(), to_unit: $('to-unit').value.trim(), msg: $('msg').value.trim(), anon: st.anon, style: st.style,
+        mood: score.mood, exp_happy: score.exp_happy, exp_surp: score.exp_surp, from_pid: $('from-pid').value.trim(), from_name: $('from-name').value.trim(), agree: $('agree').checked,
+        vid: VID, from: SRC.f }).then(function (d) {
+        btn.disabled = false; btn.textContent = '💌 寄出';
+        if (!d || !d.ok) { $('send-err').textContent = errText(d); return; }
+        track('sent');
+        $('sent-to').textContent = $('to-name').value.trim();
+        $('sent-code').textContent = d.code;
+        $('sent-left').textContent = d.left > 0 ? '你還可以再寄 ' + d.left + ' 張。' : '';
+        $('f-send').classList.add('hidden'); $('sent').classList.remove('hidden');
+        document.querySelector('.steps-bar').classList.add('hidden'); $('step-no').textContent = '完成';
+        $('send').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }).catch(function () { btn.disabled = false; btn.textContent = '💌 寄出'; $('send-err').textContent = errText(null); });
+    };
+    $('btn-again').onclick = function () {
+      ['to-name', 'to-unit', 'msg'].forEach(function (id) { $(id).value = ''; });
+      score.mood = score.exp_happy = score.exp_surp = 0;
+      [].forEach.call(document.querySelectorAll('#f-send .scale button'), function (x) { x.classList.remove('is-pick'); });
+      $('sent').classList.add('hidden'); $('f-send').classList.remove('hidden'); document.querySelector('.steps-bar').classList.remove('hidden'); go(0);
+    };
+    function shareURL() { return SHARE_URL + '?from=share&r=' + VID; }
+    $('btn-share').onclick = function () {
+      track('share');
+      var text = '我剛請小包子郵差幫我送了一張感謝卡 💌 你也有想謝謝的同事嗎？1 分鐘寫一張 👉 ' + shareURL();
+      if (navigator.share) return navigator.share({ text: text, url: shareURL() }).catch(function () {});
+      window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(shareURL()) + '&text=' + encodeURIComponent(text), '_blank');
+      try { navigator.clipboard.writeText(text); $('share-msg').textContent = '已複製邀請文字，也可以直接貼到 LINE 群組！'; } catch (e) {}
+    };
+
+    /* ================= 收卡 ================= */
+    $('f-look').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('lk-name').value.trim(), unit = $('lk-unit').value.trim();
+      if (!name || !unit) { $('lk-out').textContent = '請填姓名和單位'; return; }
+      $('lk-out').textContent = '查詢中…';
+      api({ action: 'post_lookup', name: name, unit: unit }).then(function (d) {
+        if (!d || !d.ok) { $('lk-out').textContent = errText(d); return; }
+        $('lk-out').innerHTML = d.count > 0
+          ? '🎉 有 <b class="text-[#B4561C] text-xl">' + d.count + '</b> 張卡在等你！<br>📍 ' + esc(d.pickup.place) + '<br>🕘 ' + esc(d.pickup.time) + '<br><span class="text-sub-text text-sm">請帶員工證領取。</span>'
+          : '目前還沒有找到你的卡。也可能寄件人寫的單位不一樣，歡迎到領取處問問看。';
+      }).catch(function () { $('lk-out').textContent = errText(null); });
+    });
+    var rcCodes = [];
+    $('f-recv').addEventListener('submit', function (e) {
+      e.preventDefault();
+      rcCodes = $('rc-codes').value.toUpperCase().split(/[,，、\s]+/).map(function (c) { c = c.replace(/[^A-Z0-9-]/g, ''); return c && c.indexOf('P-') !== 0 ? 'P-' + c.replace(/^P/, '') : c; }).filter(Boolean);
+      if (!rcCodes.length) { $('rc-codes').focus(); return; }
+      if (!$('rc-pid').value.trim()) { $('rc-pid').focus(); return; }
+      $('recv-q').classList.remove('hidden'); $('recv-q').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    [].forEach.call(document.querySelectorAll('[data-first]'), function (b) { b.onclick = function () { rFirst = b.dataset.first;
+      [].forEach.call(document.querySelectorAll('[data-first]'), function (x) { x.classList.toggle('is-pick', x === b); }); }; });
+    $('btn-recv').onclick = function () {
+      if (!score.r_mood || !score.r_happy || !score.r_surp || !rFirst) { $('recv-err').textContent = '4 題都點一下喔'; return; }
+      var btn = $('btn-recv'); btn.disabled = true; $('recv-err').textContent = '';
+      api({ action: 'post_recv', codes: rcCodes, pid: $('rc-pid').value.trim(), mood: score.r_mood, happy: score.r_happy, surp: score.r_surp, first: rFirst }).then(function (d) {
+        btn.disabled = false;
+        if (!d || !d.ok) { $('recv-err').textContent = errText(d); return; }
+        track('recv');
+        var g = d.guess || [], n = g.length;
+        var eh = n ? g.reduce(function (a, x) { return a + (x.happy || 0); }, 0) / n : 0;
+        var es = n ? g.reduce(function (a, x) { return a + (x.surp || 0); }, 0) / n : 0;
+        var f = function (x) { return Math.round(x * 10) / 10; };
+        var under = score.r_happy > eh;
+        $('recv-q').classList.add('hidden');
+        $('recv-out').innerHTML = '<div class="ticket p-6 pop-in">' +
+          '<p class="text-center text-[#f1dca2] font-bold tracking-widest mb-4">✨ 揭曉：寄件人以為 vs 你實際</p>' +
+          '<div class="vs mb-2"><div><p class="text-sm text-white/75">寄件人猜你會多開心</p><p class="n text-white/90">' + f(eh) + '</p></div><div class="text-2xl">→</div><div><p class="text-sm text-white/75">你實際多開心</p><p class="n text-[#f1dca2]">' + score.r_happy + '</p></div></div>' +
+          '<div class="vs mb-4"><div><p class="text-sm text-white/75">寄件人猜你會多驚訝</p><p class="n text-white/90">' + f(es) + '</p></div><div class="text-2xl">→</div><div><p class="text-sm text-white/75">你實際多驚訝</p><p class="n text-[#f1dca2]">' + score.r_surp + '</p></div></div>' +
+          '<p class="text-center text-base text-white/90">' + (under ? '寄卡的人<b class="text-[#f1dca2]">低估了</b>你收到謝謝的開心。研究也發現，我們常常以為一句謝謝沒什麼，其實它比想像中更有力量。' : '你們的心有靈犀！一句謝謝，剛好說到心坎裡。') + '</p>' +
+          '<p class="text-center text-sm text-white/70 mt-3">也想把這份心意傳下去嗎？</p>' +
+          '<div class="text-center mt-3"><a href="#send" class="btn-main btn-gold">✉️ 回寄一張卡</a></div></div>' +
+          (d.missing && d.missing.length ? '<p class="text-sm text-[#c8463d] mt-3">找不到的編號：' + esc(d.missing.join('、')) + '</p>' : '');
+        $('recv-out').classList.remove('hidden');
+      }).catch(function () { btn.disabled = false; $('recv-err').textContent = errText(null); });
+    };
+
+    if (DEMO) { $('demo-note').classList.remove('hidden'); $('demo-note').innerHTML = '🧩 <b>預覽模式</b>：假資料、不會寫入試算表。收卡查詢姓名有「林」字會查到卡；收禮心情的卡片編號填 <b>P-DEMO1</b>。'; }
+  })();
+  </script>
+</body>
+</html>

@@ -83,7 +83,8 @@ function stats_() {
 /** GET：讀取所有「顯示」的留言 */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'stats') return stats_();
-  if (e && e.parameter && e.parameter.action === 'penstats') return penStats_();
+  if (e && e.parameter && e.parameter.action === 'penstats' && typeof penStats_ === 'function') return penStats_();
+  if (e && e.parameter && e.parameter.action === 'poststats' && typeof postStats_ === 'function') return postStats_();
   const values = getSheet_().getDataRange().getValues().slice(1);
   const items = values
     .filter(function (r) { return r[COL.ID] && isShown_(r[COL.SHOW]); })
@@ -105,7 +106,8 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
 
-  if (d.action === 'ev') return janEvent_(d);   // 1 月匿名互動計次（實作在 Quiz.gs，不排隊等鎖）
+  if (d.action === 'ev' && typeof janEvent_ === 'function') return janEvent_(d);             // 神隊友圖鑑匿名計次（Quiz.gs，不排隊等鎖）
+  if (d.action === 'post_ev' && typeof postmanEvent_ === 'function') return postmanEvent_(d); // 小包子郵差匿名計次（Postman.gs）
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return json_({ ok: false, error: 'busy' });
@@ -175,10 +177,23 @@ function doPost(e) {
       return json_({ ok: false, error: 'not_found' });
     }
 
-    if (d.action === 'quiz' || d.action === 'pen') return janPost_(d);
+    if ((d.action === 'quiz' || d.action === 'pen') && typeof janPost_ === 'function') return janPost_(d);
+    if (/^post_/.test(String(d.action)) && typeof postmanPost_ === 'function') return postmanPost_(d);
 
     return json_({ ok: false, error: 'unknown_action' });
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------------- 管理者選單（依專案裡有哪些檔案自動出現） ---------------- */
+function onOpen() {
+  const m = SpreadsheetApp.getUi().createMenu('🥟 SEL 小棧');
+  if (typeof buildJanSummary === 'function') m.addItem('神隊友圖鑑：建立／更新一月成效摘要', 'buildJanSummary');
+  if (typeof buildPostSummary === 'function') {
+    m.addItem('小包子郵差：幫紙卡補編號', 'fillPaperCodes');
+    m.addItem('小包子郵差：統計收件人與禮物等級', 'buildPostRecipients');
+    m.addItem('小包子郵差：建立／更新成效摘要', 'buildPostSummary');
+  }
+  m.addToUi();
 }
