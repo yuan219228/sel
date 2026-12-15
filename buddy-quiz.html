@@ -29,8 +29,8 @@
 
     .hero { background:
         radial-gradient(ellipse 55% 50% at 50% 0%, rgba(255, 214, 140, .26) 0%, transparent 70%),
-        radial-gradient(ellipse 45% 70% at 100% 100%, rgba(150, 110, 210, .32) 0%, transparent 70%),
-        linear-gradient(165deg, #2c6249 0%, #1f4a36 52%, #1c2f3c 100%); }
+        radial-gradient(ellipse 45% 70% at 100% 100%, rgba(232, 160, 220, .28) 0%, transparent 70%),
+        linear-gradient(165deg, #8a63c4 0%, #6E46A8 45%, #3e2470 100%); }
     .frame { position: absolute; inset: 12px; border: 1px solid rgba(241, 220, 162, .35); border-radius: 18px; pointer-events: none; }
     .gold-text { background: linear-gradient(180deg, #fff6d8 0%, #f1dca2 40%, #d8b064 75%, #f3e2b3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .bun-float { animation: bunFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 14px 18px rgba(0,0,0,.3)); }
@@ -62,6 +62,14 @@
     .taro-dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin-top: 14px; text-align: left; font-size: 15.5px; line-height: 1.65; }
     .taro-dl dt { font-weight: 800; color: var(--sa); white-space: nowrap; }
     .taro-dl dd { margin: 0; color: #4a4038; }
+
+    /* 芋頭包從左邊翻滾進場（點一下可以再滾一次） */
+    .taro-roll { cursor: pointer; animation: taroRoll 1.7s cubic-bezier(.22,.8,.32,1) both; }
+    .taro-roll.again { animation: taroRoll2 1.7s cubic-bezier(.22,.8,.32,1) both; }
+    @keyframes taroRoll { 0% { transform: translateX(-110vw) rotate(-1080deg); } 72% { transform: translateX(18px) rotate(12deg); } 86% { transform: translateX(-6px) rotate(-5deg); } 100% { transform: none; } }
+    @keyframes taroRoll2 { 0% { transform: translateX(-110vw) rotate(-1080deg); } 72% { transform: translateX(18px) rotate(12deg); } 86% { transform: translateX(-6px) rotate(-5deg); } 100% { transform: none; } }
+    .taro-say { animation: sayIn .45s ease 1.6s both; }
+    @keyframes sayIn { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
 
     /* 題目 */
     .q-wrap { display: none; } .q-wrap.is-show { display: block; animation: slideIn .35s ease both; }
@@ -107,7 +115,7 @@
     @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 
     /* 序號票根 */
-    .ticket { position: relative; border-radius: 22px; overflow: hidden; color: #fff8e6; background: radial-gradient(ellipse 60% 60% at 100% 0%, rgba(162,127,214,.45), transparent 70%), linear-gradient(160deg, #2c6249 0%, #1f4a36 60%, #143326 100%); box-shadow: 0 24px 48px -20px rgba(20,51,38,.7); }
+    .ticket { position: relative; border-radius: 22px; overflow: hidden; color: #fff8e6; background: radial-gradient(ellipse 60% 60% at 100% 0%, rgba(162,127,214,.45), transparent 70%), linear-gradient(160deg, #7d55b8 0%, #5b3790 60%, #3a2265 100%); box-shadow: 0 24px 48px -20px rgba(58,34,101,.7); }
     .serial { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(34px, 9vw, 50px); font-weight: 800; letter-spacing: .12em; color: #f1dca2; }
 
     .relay { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -152,7 +160,7 @@
         </div>
         <div class="w-full md:w-80 shrink-0">
           <div id="taro-say" class="taro-say" role="status" aria-live="polite">嗨～我是芋頭包，1 月的社會覺察由我帶路 💜</div>
-          <img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" />
+          <div id="taro-roll" class="taro-roll" title="點我，芋頭包再滾一次！"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div>
           <p class="text-center"><span class="taro-tag">1 月帶路人・社會覺察・芋頭包</span></p>
           <div class="grid grid-cols-2 gap-2 mt-4" id="mini-types"></div>
         </div>
@@ -168,7 +176,7 @@
             <p class="text-sm font-bold text-[#6E46A8] mt-1">社會覺察・芋頭包</p>
           </div>
           <div>
-            <h2 id="taro-title" class="serif text-2xl sm:text-3xl font-bold text-[#1f4a36] mb-3">認識芋頭包 💜</h2>
+            <h2 id="taro-title" class="serif text-2xl sm:text-3xl font-bold text-[#4a2a80] mb-3">認識芋頭包 💜</h2>
             <div class="taro-quote">大家好，我是芋頭包 💜<br>我的外表看起來很樸素，但切開來，裡面是綿綿密密的紫色。<br>就像醫院裡很多同事：默默補位、安靜拆彈、接住情緒、逗大家笑。<br>他們的好，不一定會被說出來，但只要用心看，就看得見。<br>1 月由我接下奶皇包的棒子，陪你花 60 秒，找出你在同事眼中的「隱藏版神隊友」身分！</div>
             <dl class="taro-dl">
               <dt>代表能力</dt><dd>社會覺察 Social Awareness</dd>
@@ -195,7 +203,7 @@
       <!-- ==================== 結果 ==================== -->
       <div id="result" class="hidden scroll-mt-24">
         <p class="text-center text-sm font-bold text-[#6E46A8] tracking-wider mb-1">你的神隊友圖鑑卡</p>
-        <h2 id="r-title" class="serif text-center text-3xl sm:text-4xl font-black text-[#1f4a36] mb-4"></h2>
+        <h2 id="r-title" class="serif text-center text-3xl sm:text-4xl font-black text-[#4a2a80] mb-4"></h2>
         <img id="card-img" class="card-img pop-in" alt="" />
         <p class="text-center text-sm text-sub-text mt-2">📱 手機：長按圖卡即可儲存</p>
         <div class="grid sm:grid-cols-3 gap-3 mt-5">
@@ -208,7 +216,7 @@
 
         <!-- 合照結果 -->
         <div id="photo-box" class="paper p-5 sm:p-6 mt-6 hidden text-center">
-          <h3 class="serif text-xl font-bold text-[#1f4a36] mb-3">📸 你的神隊友合照</h3>
+          <h3 class="serif text-xl font-bold text-[#4a2a80] mb-3">📸 你的神隊友合照</h3>
           <img id="photo-img" class="card-img" alt="跟包子的合照" />
           <p class="text-sm text-sub-text mt-2">長按照片儲存，或按下方分享。照片只存在你的手機，不會上傳。</p>
           <div class="flex flex-wrap gap-3 justify-center mt-3">
@@ -220,10 +228,10 @@
 
         <!-- 領小禮物 -->
         <div id="pen" class="paper p-5 sm:p-8 mt-6 scroll-mt-24">
-          <h3 class="serif text-2xl font-bold text-[#1f4a36]">🎁 領取 1 月小禮物</h3>
+          <h3 class="serif text-2xl font-bold text-[#4a2a80]">🎁 領取 1 月小禮物</h3>
           <ul class="text-base text-sub-text mt-2 leading-relaxed">
-            <li>✔ <b class="text-warm-text">12 月寫過感謝的老朋友</b>：再加碼一份，直接拿序號</li>
-            <li>✔ <b class="text-warm-text">第一次來的新面孔</b>：限量名額，先搶先贏 <span id="pen-left2" class="font-bold text-[#6E46A8]"></span></li>
+            <li>✔ 測完就能領，<b class="text-warm-text">每人一份</b>，限量送完為止 <span id="pen-left2" class="font-bold text-[#6E46A8]"></span></li>
+            <li>✔ 輸入人事號＋姓名拿序號，憑員工證到窗口領取</li>
           </ul>
           <form id="f-pen" class="grid sm:grid-cols-2 gap-3 mt-4" novalidate>
             <label class="flex flex-col gap-1 font-bold text-[#3b2f25]">人事號<input id="in-pid" class="field" autocomplete="off" maxlength="20" placeholder="例如 A12345" /></label>
@@ -244,7 +252,7 @@
 
     <!-- ==================== 接力地圖 ==================== -->
     <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16" aria-labelledby="relay-title">
-      <h2 id="relay-title" class="serif text-center text-2xl sm:text-3xl font-bold text-[#1f4a36]">SEL 五寶接力地圖</h2>
+      <h2 id="relay-title" class="serif text-center text-2xl sm:text-3xl font-bold text-[#4a2a80]">SEL 五寶接力地圖</h2>
       <p class="text-center text-base text-sub-text mb-6">一個月練一種能力，從 12 月一路接到 4 月。</p>
       <div id="relay" class="relay"></div>
       <p class="text-center text-xs text-sub-text mt-8 leading-relaxed">🔒 本頁只以匿名方式統計瀏覽、作答與按鈕次數（不含姓名、人事號），合照不會上傳。<br>彙整後的數字將用於 SEL 活動成效評估與教學研究發表。</p>
@@ -309,13 +317,13 @@
     var ans = [], first = '', see = 0, qid = '', type = '', step = 0, cardURL = '', photoURL = '';
 
     /* ================= 連線 ================= */
-    var demoState = { claimed: {}, newLeft: 37 };
+    var demoState = { claimed: {}, left: 37 };
     function api(body) {
       if (DEMO) return new Promise(function (ok) { setTimeout(function () {
         if (body.action === 'quiz') return ok({ ok: true, qid: 'demo' + Date.now().toString(16), type: buddyOf(body.a) });
         if (body.action === 'pen') {
           var p = String(body.pid).toUpperCase(), old = p === 'DEMO1';
-          if (!demoState.claimed[p]) { demoState.claimed[p] = old ? 'SEL-K7HM' : 'SEL-' + 'ACDEFHJKMNPRTUVWXY3479'.split('').sort(function () { return Math.random() - .5; }).slice(0, 4).join(''); if (!old) demoState.newLeft--; }
+          if (!demoState.claimed[p]) { demoState.claimed[p] = old ? 'SEL-K7HM' : 'SEL-' + 'ACDEFHJKMNPRTUVWXY3479'.split('').sort(function () { return Math.random() - .5; }).slice(0, 4).join(''); demoState.left--; }
           return ok({ ok: true, role: old ? '老朋友' : '新面孔', serial: demoState.claimed[p], waitlist: false, warmth: old ? 14 : null,
             pickup: { place: '（預覽）第一醫療大樓 B1 ○○櫃台', time: '（預覽）1/31 前週一至週五 09:00–16:30' } });
         }
@@ -345,7 +353,10 @@
     (function () {
       var LINES = ['嗨～我是芋頭包，1 月的社會覺察由我帶路 💜', '外表樸素，內在綿密。你身邊也有這樣的神隊友嗎？', '那個總是默默把事情做好的人，你有看見他嗎？',
         '60 秒、不用打字，來測測你在同事眼中是哪一種神隊友！', '測完記得傳給你的最佳搭班，讓他也被看見喔～'];
+      var roll = $('taro-roll');
+      if (roll) roll.addEventListener('click', function () { roll.classList.toggle('again'); });
       var el = $('taro-say'), i = 0;
+      if (el) el.addEventListener('animationend', function () { el.style.animation = 'none'; });
       if (!el || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       setInterval(function () {
         el.classList.add('is-fade');
@@ -373,13 +384,13 @@
     $('mini-types').innerHTML = Object.keys(TYPES).map(function (k) { return '<div class="mini"><i aria-hidden="true">' + TYPES[k].emo + '</i>' + esc(TYPES[k].name) + '</div>'; }).join('');
     function showPenLeft(n) {
       if (n == null) return;
-      $('pen-left').textContent = n > 0 ? '🎁 新面孔限定小禮物還剩 ' + n + ' 份' : '🎁 新面孔小禮物已搶完，可登記候補';
+      $('pen-left').textContent = n > 0 ? '🎁 限量小禮物還剩 ' + n + ' 份' : '🎁 小禮物已送完，可登記候補';
       $('pen-left2').textContent = n > 0 ? '（還剩 ' + n + ' 份）' : '（已搶完，可登記候補）';
     }
-    if (DEMO) { showPenLeft(demoState.newLeft); $('players').textContent = '已經有 1,284 位同事測出自己的神隊友類型'; }
+    if (DEMO) { showPenLeft(demoState.left); $('players').textContent = '已經有 1,284 位同事測出自己的神隊友類型'; }
     else fetch(API_URL + '?action=penstats&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok) return;
-      showPenLeft(d.newLeft);
+      showPenLeft(d.left != null ? d.left : d.newLeft);
       if (d.players) $('players').textContent = '已經有 ' + d.players.toLocaleString() + ' 位同事測出自己的神隊友類型';
     }).catch(function () {});
 
@@ -399,15 +410,15 @@
       if (step < QUESTIONS.length) {
         var Q = QUESTIONS[step];
         $('q-tag').textContent = '情境題・選最像你的';
-        h = '<h2 class="serif text-2xl sm:text-[1.75rem] font-bold text-[#1f4a36] leading-snug mb-5">' + esc(Q.q) + '</h2><div class="grid gap-3">' +
+        h = '<h2 class="serif text-2xl sm:text-[1.75rem] font-bold text-[#4a2a80] leading-snug mb-5">' + esc(Q.q) + '</h2><div class="grid gap-3">' +
           Q.a.map(function (t, i) { return '<button type="button" class="ans" data-i="' + i + '"><b>' + 'ABCD'.charAt(i) + '</b>' + esc(t) + '</button>'; }).join('') + '</div>';
       } else if (step === QUESTIONS.length) {
         $('q-tag').textContent = '最後 2 題・3 秒';
-        h = '<p class="text-sm font-bold text-[#6E46A8] mb-1">幫小棧一個忙，就快看到你的圖卡了！</p><h2 class="serif text-2xl font-bold text-[#1f4a36] leading-snug mb-5">這是你第一次點進「奇美 SEL 學習小棧」嗎？</h2>' +
+        h = '<p class="text-sm font-bold text-[#6E46A8] mb-1">幫小棧一個忙，就快看到你的圖卡了！</p><h2 class="serif text-2xl font-bold text-[#4a2a80] leading-snug mb-5">這是你第一次點進「奇美 SEL 學習小棧」嗎？</h2>' +
           '<div class="grid gap-3"><button type="button" class="ans" data-first="yes"><b>🙋</b>是，第一次來！</button><button type="button" class="ans" data-first="no"><b>👋</b>以前來過</button></div>';
       } else {
         $('q-tag').textContent = '最後 1 題';
-        h = '<h2 class="serif text-2xl font-bold text-[#1f4a36] leading-snug mb-5">玩這個小測驗，有沒有讓你覺得更看見自己或同事在團隊裡的價值？</h2><div class="scale">' +
+        h = '<h2 class="serif text-2xl font-bold text-[#4a2a80] leading-snug mb-5">玩這個小測驗，有沒有讓你覺得更看見自己或同事在團隊裡的價值？</h2><div class="scale">' +
           [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-see="' + n + '">' + n + '<small>' + (n === 1 ? '沒有' : n === 5 ? '非常有' : '&nbsp;') + '</small></button>'; }).join('') + '</div>';
       }
       $('q-box').innerHTML = '<div class="q-wrap is-show">' + h + '</div>';
@@ -598,16 +609,16 @@
         btn.disabled = false; btn.textContent = '拿我的序號 →';
         if (!d || !d.ok) { $('pen-err').textContent = errText(d); return; }
         var hello = d.role === '老朋友'
-          ? '👋 <b>老朋友你好！</b>你 12 月寫的感謝，收到了 <b>♥ ' + (d.warmth || 0) + '</b> 個同事的溫暖。1 月再送你一份小禮物！'
-          : '🎉 <b>歡迎新面孔！</b>你搶到了新面孔限定小禮物。';
-        if (d.waitlist) hello = d.role === '老朋友' ? '⏳ 老朋友名額已滿，你已登記候補，補貨後會通知你。' : '⏳ 新面孔名額已搶完，你已登記候補，有剩會依序通知。';
+          ? '👋 <b>老朋友你好！</b>你 12 月寫的感謝，收到了 <b>♥ ' + (d.warmth || 0) + '</b> 個同事的溫暖。這是你的 1 月小禮物序號。'
+          : '🎉 <b>謝謝你來玩！</b>這是你的小禮物序號。';
+        if (d.waitlist) hello = '⏳ 小禮物已經送完了，你已登記候補，有剩會依序通知。';
         $('f-pen').classList.add('hidden');
         $('pen-out').classList.remove('hidden');
         $('pen-out').innerHTML = '<p class="text-base mt-4 mb-4">' + hello + '</p><div class="ticket p-6 text-center"><p class="text-sm text-[#f1dca2]/80 font-bold tracking-widest">' + (d.waitlist ? '候補序號' : '專屬領取序號') + '</p>' +
           '<div class="serial my-2">' + esc(d.serial) + '</div><div class="grid sm:grid-cols-2 gap-3 text-left text-base mt-3 pt-4 border-t border-dashed border-[#f1dca2]/40">' +
           '<p><span class="text-[#f1dca2] font-bold">📍 領取窗口</span><br>' + esc(d.pickup.place) + '</p><p><span class="text-[#f1dca2] font-bold">🕘 領取時間</span><br>' + esc(d.pickup.time) + '</p></div>' +
           '<p class="text-sm text-white/80 mt-3">請出示序號＋員工證（核對姓名與人事號）。一人一份，忘記序號用同一個人事號再領一次就會出現。</p></div>';
-        if (DEMO) showPenLeft(demoState.newLeft);
+        if (DEMO) showPenLeft(demoState.left);
       }).catch(function () { btn.disabled = false; btn.textContent = '拿我的序號 →'; $('pen-err').textContent = errText(null); });
     });
     $('btn-again').addEventListener('click', start);
@@ -627,7 +638,7 @@
         '<p class="text-xs text-sub-text leading-snug mt-1">' + esc(m.title) + '</p></div>';
     }).join('');
 
-    if (DEMO) { $('demo-note').classList.remove('hidden'); $('demo-note').innerHTML = '🧩 <b>預覽模式</b>：假資料、不會寫入試算表。領取時人事號填 <b>DEMO1</b>＝12 月老朋友，其他號碼＝新面孔。'; }
+    if (DEMO) { $('demo-note').classList.remove('hidden'); $('demo-note').innerHTML = '🧩 <b>預覽模式</b>：假資料、不會寫入試算表。領取時人事號填 <b>DEMO1</b>＝12 月老朋友，其他號碼＝一般同仁。'; }
   })();
   </script>
 </body>

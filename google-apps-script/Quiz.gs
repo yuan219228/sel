@@ -5,7 +5,7 @@
  * 共用同一份試算表、同一個 /exec 網址。
  *
  * 玩法：3 題情境快選 → 2 題成效 → 得到神隊友角色卡（不用填資料）
- *      → 想領小禮物再輸入人事號＋姓名：12 月留言者＝老朋友，直接配序號；其他人＝新面孔，限量先搶先贏。
+ *      → 想領小禮物再輸入人事號＋姓名：每人一份、先到先得（12 月留言者標記為老朋友，其他人為新面孔，只做統計）。
  *
  * 會自動建立：「一月神隊友測驗」（每次測驗一列、領取紀錄）、「一月成效摘要」（選單一鍵建立，全是公式）
  */
@@ -16,8 +16,7 @@ const JAN = {
   TEST_PIDS: [],                           // 開放前可先測試領取的人事號，例如 ['A12345']
   PICKUP_PLACE: '（請填：領取窗口，例如 第一醫療大樓 B1 ○○櫃台）',
   PICKUP_TIME:  '（請填：領取時間，例如 1/31 前週一至週五 09:00–16:30）',
-  GIFT_TOTAL: 400,      // 1 月小禮物總份數（12 月的小禮物另行發放）
-  NEW_FACE_MIN: 100,   // 至少保留給新面孔的數量（12 月留言者最多拿 GIFT_TOTAL − NEW_FACE_MIN 份；12 月沒滿的名額自動釋出給新面孔）
+  GIFT_TOTAL: 400,     // 1 月小禮物總份數：每人一份、先到先得，送完登記候補（12 月的小禮物另行發放）
   VERIFY_LIMIT: 8      // 同一個人事號 10 分鐘內最多嘗試幾次
 };
 
@@ -196,27 +195,21 @@ function decWriters_() {
   return out;
 }
 
-function penCounts_(rows, decCount) {
-  let oldN = 0, newN = 0;
-  rows.forEach(function (r) {
-    const s = String(r[QZ.SERIAL] || '');
-    if (!s || s.indexOf('候補') > -1) return;
-    if (r[QZ.ROLE] === '老朋友') oldN++; else newN++;
-  });
-  const oldCap = JAN.GIFT_TOTAL - JAN.NEW_FACE_MIN;
-  const newQuota = JAN.GIFT_TOTAL - Math.min(decCount, oldCap);
-  return { oldN: oldN, newN: newN, oldCap: oldCap, newQuota: newQuota, newLeft: Math.max(0, newQuota - newN) };
+function penCounts_(rows) {
+  let given = 0;
+  rows.forEach(function (r) { const t = String(r[QZ.SERIAL] || ''); if (t && t.indexOf('候補') < 0) given++; });
+  return { given: given, left: Math.max(0, JAN.GIFT_TOTAL - given) };
 }
 
-/* ---------------- GET ?action=penstats：首頁顯示「新面孔限定小禮物還剩幾份」 ---------------- */
+/* ---------------- GET ?action=penstats：首頁顯示「小禮物還剩幾份」 ---------------- */
 
 function penStats_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('penstats');
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
   const rows = getQuizSheet_().getDataRange().getValues().slice(1);
-  const c = penCounts_(rows, Object.keys(decWriters_()).length);
-  const out = JSON.stringify({ ok: true, status: janWindow_(''), openAt: JAN.OPEN_AT, players: rows.length, newLeft: c.newLeft, newQuota: c.newQuota });
+  const c = penCounts_(rows);
+  const out = JSON.stringify({ ok: true, status: janWindow_(''), openAt: JAN.OPEN_AT, players: rows.length, left: c.left, total: JAN.GIFT_TOTAL });
   cache.put('penstats', out, 30);
   return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
 }
@@ -268,11 +261,11 @@ function janPost_(d) {
     if (at < 0) return json_({ ok: false, error: 'no_quiz' });
     if (rows[at][QZ.PID]) return json_({ ok: false, error: 'quiz_used' });
 
-    const c = penCounts_(rows, Object.keys(dec).length);
+    const c = penCounts_(rows);
     const used = {};
     rows.forEach(function (r) { if (r[QZ.SERIAL]) used[String(r[QZ.SERIAL]).replace(/（.*$/, '')] = 1; });
     let serial = newSerial_(used);
-    if ((role === '老朋友' && c.oldN >= c.oldCap) || (role === '新面孔' && c.newLeft <= 0)) serial += '（候補）';
+    if (c.left <= 0) serial += '（候補）';
     sh.getRange(at + 2, QZ.PID + 1, 1, 5).setValues([[pid, name, role, serial, new Date()]]);
     CacheService.getScriptCache().remove('penstats');
     return reply(serial);
