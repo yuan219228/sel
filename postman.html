@@ -189,6 +189,7 @@
           <!-- 3 心情 -->
           <div class="pane" data-p="2">
             <p class="text-sub-text mb-4">寄出前，先記下你的心情。收件人領卡後也會填，我們再一起揭曉差距。</p>
+            <p class="text-sm rounded-2xl bg-[#fff6e2] border border-[#f0dcaa] p-3 mb-5">📚 研究發現（Kumar &amp; Epley, 2018, <i>Psychological Science</i>）：寫謝謝的人，常常<b>低估</b>對方收到時有多開心、多驚訝。來看看你猜得準不準！</p>
             <p class="font-bold mb-2">你現在的心情？</p>
             <div class="scale mb-5" data-q="mood"></div>
             <p class="font-bold mb-2">你猜 TA 收到這張卡，會<b class="text-[#B4561C]">多開心</b>？</p>
@@ -465,7 +466,7 @@
           '<p class="text-center text-[#f1dca2] font-bold tracking-widest mb-4">✨ 揭曉：寄件人以為 vs 你實際</p>' +
           '<div class="vs mb-2"><div><p class="text-sm text-white/75">寄件人猜你會多開心</p><p class="n text-white/90">' + f(eh) + '</p></div><div class="text-2xl">→</div><div><p class="text-sm text-white/75">你實際多開心</p><p class="n text-[#f1dca2]">' + score.r_happy + '</p></div></div>' +
           '<div class="vs mb-4"><div><p class="text-sm text-white/75">寄件人猜你會多驚訝</p><p class="n text-white/90">' + f(es) + '</p></div><div class="text-2xl">→</div><div><p class="text-sm text-white/75">你實際多驚訝</p><p class="n text-[#f1dca2]">' + score.r_surp + '</p></div></div>' +
-          '<p class="text-center text-base text-white/90">' + (under ? '寄卡的人<b class="text-[#f1dca2]">低估了</b>你收到謝謝的開心。研究也發現，我們常常以為一句謝謝沒什麼，其實它比想像中更有力量。' : '你們的心有靈犀！一句謝謝，剛好說到心坎裡。') + '</p>' +
+          '<p class="text-center text-base text-white/90">' + (under ? '寄卡的人<b class="text-[#f1dca2]">低估了</b>你收到謝謝的開心。研究也發現（Kumar &amp; Epley, 2018），我們常常以為一句謝謝沒什麼，其實它比想像中更有力量。' : '你們的心有靈犀！一句謝謝，剛好說到心坎裡。') + '</p>' +
           '<p class="text-center text-sm text-white/70 mt-3">也想把這份心意傳下去嗎？</p>' +
           '<div class="text-center mt-3"><a href="#send" class="btn-main btn-gold">✉️ 回寄一張卡</a></div></div>' +
           (d.missing && d.missing.length ? '<p class="text-sm text-[#c8463d] mt-3">找不到的編號：' + esc(d.missing.join('、')) + '</p>' : '');
