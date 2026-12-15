@@ -2465,8 +2465,8 @@
 
   <!-- ==================== 🎁 1 月活動自動換檔 ====================
        12/31 以前：完全維持 12 月聖誕感恩活動原樣。
-       到了 JAN_SWITCH_AT：首頁紅色徽章與跑馬燈自動改成 1 月活動。
-       連到 buddy-quiz.html（隱藏版神隊友圖鑑）。想提前預覽：網址加 ?jan=1 -->
+       到了 JAN_SWITCH_AT：首頁紅色徽章與跑馬燈自動改成 1 月活動，連到 buddy-quiz.html（隱藏版神隊友圖鑑），
+       並藏起 12 月活動（聖誕感恩視窗、雪花、奶皇包嚮導、魔法棒、聖誕造型包子）。想提前預覽：網址加 ?jan=1 -->
   <script>
     (function () {
       var JAN_SWITCH_AT = '2027-01-01T00:00:00+08:00';
@@ -2477,6 +2477,25 @@
           aria: '1月奇美隱藏版神隊友圖鑑，核心能力是社會覺察：60 秒不寫字，測出你在同事眼裡是哪一種神隊友。點此前往',
           items: ['<b>1 月核心能力：社會覺察</b>', '在醫院上班，你是靠<b>哪一招</b>活下來的？', '60 秒、<b>不寫字</b>，測出你是哪種神隊友', '開鏡頭<b>跟包子合照</b>，傳給最像的同事', '測完領<b>小禮物</b> →'] }
       }.buddy;
+      /* ---- 藏起 12 月活動：聖誕感恩視窗、雪花／結霜、奶皇包嚮導、魔法棒游標與特效開關、聖誕造型包子 ---- */
+      var hideCss = document.createElement('style');
+      hideCss.textContent = '#xt-modal,#xt-snowfx,#xt-frost,#xt-snowman,#xt-snowman-say,#xt-fx-toggle,#xt-celebrate{display:none!important}'
+        + 'html.xt-wand,html.xt-wand *{cursor:revert!important}'
+        + '.xt-marquee{background:linear-gradient(90deg,#3e2470 0%,#6E46A8 50%,#3e2470 100%)!important;box-shadow:inset 0 3px 0 #3e2470,inset 0 4px 0 rgba(241,220,162,.45),inset 0 -3px 0 #3e2470,inset 0 -4px 0 rgba(241,220,162,.45),0 10px 24px -10px rgba(62,36,112,.6)!important}';
+      document.head.appendChild(hideCss);
+      var fx = document.getElementById('xt-fx-toggle');
+      if (fx && fx.getAttribute('aria-pressed') === 'true') {   // 關掉雪花動畫省電，但不改動同仁原本的特效偏好（12 月預覽 ?jan=1 也不受影響）
+        var prevFx = null; try { prevFx = localStorage.getItem('selXmasFx'); } catch (e) {}
+        try { fx.click(); } catch (e) {}
+        try { if (prevFx === null) localStorage.removeItem('selXmasFx'); else localStorage.setItem('selXmasFx', prevFx); } catch (e) {}
+      }
+      document.documentElement.classList.remove('xt-wand');
+      // 舊連結帶 #xmas-thanks 進來時，12 月視窗一打開就立刻關掉
+      window.addEventListener('xt-modal-open', function () { var c = document.getElementById('xt-modal-close'); if (c) c.click(); });
+      if (location.hash === '#xmas-thanks') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+      var mascot = document.querySelector('img[src="./public/sel-mascots-xmas.png"]');
+      if (mascot) { mascot.src = './public/sel-mascots-cutout.png'; mascot.alt = 'SEL 五大能力包子：自我覺察、自我管理、社會覺察、人際關係技巧、負責任的決策'; }
+
       // 換成乾淨的連結（不帶 12 月「打開活動視窗」的點擊事件）
       function swap(a) { var b = a.cloneNode(true); b.href = A.url; a.parentNode.replaceChild(b, a); return b; }
       var badge = document.querySelector('a.xt-badge-pulse');
