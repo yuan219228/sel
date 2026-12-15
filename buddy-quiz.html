@@ -50,6 +50,19 @@
     .field { width: 100%; border: 1px solid #e3d2b0; background: #fffdf9; border-radius: 12px; color: var(--ink); padding: 12px 14px; font-size: 17px; }
     .field:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 160, 82, .18); }
 
+    /* 芋頭包 */
+    .taro-say { position: relative; max-width: 260px; margin: 0 auto 12px; background: #fffdf8; color: #3b2f25; border: 1px solid #e6d6f5; border-radius: 16px; padding: 8px 14px; font-size: 14px; font-weight: 700; line-height: 1.5; text-align: center;
+      box-shadow: 0 8px 18px -8px rgba(40,20,70,.45); min-height: 2.6em; display: flex; align-items: center; justify-content: center; transition: opacity .35s, transform .35s; }
+    .taro-say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: #fffdf8; }
+    .taro-say.is-fade { opacity: 0; transform: translateY(4px); }
+    .taro-tag { display: inline-block; margin-top: 6px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #f1dca2; font-size: 13px; font-weight: 800; padding: 3px 12px; border-radius: 9999px; }
+    .taro-card { display: grid; grid-template-columns: 190px 1fr; gap: 24px; align-items: center; }
+    @media (max-width: 640px) { .taro-card { grid-template-columns: 1fr; text-align: center; } }
+    .taro-quote { position: relative; background: #f6f0fc; border-radius: 18px; padding: 14px 18px; color: #3d2a5c; font-size: 16px; line-height: 1.8; text-align: left; }
+    .taro-dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin-top: 14px; text-align: left; font-size: 15.5px; line-height: 1.65; }
+    .taro-dl dt { font-weight: 800; color: var(--sa); white-space: nowrap; }
+    .taro-dl dd { margin: 0; color: #4a4038; }
+
     /* 題目 */
     .q-wrap { display: none; } .q-wrap.is-show { display: block; animation: slideIn .35s ease both; }
     @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
@@ -138,11 +151,35 @@
           <p id="players" class="text-sm text-white/70 mt-4" aria-live="polite"></p>
         </div>
         <div class="w-full md:w-80 shrink-0">
-          <img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的社會覺察包子" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" />
+          <div id="taro-say" class="taro-say" role="status" aria-live="polite">嗨～我是芋頭包，1 月的社會覺察由我帶路 💜</div>
+          <img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" />
+          <p class="text-center"><span class="taro-tag">1 月帶路人・社會覺察・芋頭包</span></p>
           <div class="grid grid-cols-2 gap-2 mt-4" id="mini-types"></div>
         </div>
       </div>
     </header>
+
+    <!-- ==================== 認識芋頭包 ==================== -->
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="taro-title">
+      <div class="paper p-5 sm:p-7">
+        <div class="taro-card">
+          <div class="text-center">
+            <img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包" class="w-32 sm:w-40 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" />
+            <p class="text-sm font-bold text-[#6E46A8] mt-1">社會覺察・芋頭包</p>
+          </div>
+          <div>
+            <h2 id="taro-title" class="serif text-2xl sm:text-3xl font-bold text-[#1f4a36] mb-3">認識芋頭包 💜</h2>
+            <div class="taro-quote">大家好，我是芋頭包 💜<br>我的外表看起來很樸素，但切開來，裡面是綿綿密密的紫色。<br>就像醫院裡很多同事：默默補位、安靜拆彈、接住情緒、逗大家笑。<br>他們的好，不一定會被說出來，但只要用心看，就看得見。<br>1 月由我接下奶皇包的棒子，陪你花 60 秒，找出你在同事眼中的「隱藏版神隊友」身分！</div>
+            <dl class="taro-dl">
+              <dt>代表能力</dt><dd>社會覺察 Social Awareness</dd>
+              <dt>擅長</dt><dd>站在別人的角度想，理解並同理不同背景、不同角色的人；看見同事的長處與默默的付出，也察覺團隊裡的氣氛和需要；知道哪裡有資源、該向誰求助，讓大家都被好好接住。</dd>
+              <dt>隨身寶物</dt><dd>一顆紫色愛心，提醒自己：用心去看、去感受，就能看見同事沒說出口的辛苦，也看見每個人在團隊裡不一樣的價值。</dd>
+              <dt>1 月任務</dt><dd>擔任《隱藏版神隊友圖鑑》主持人，陪大家看見自己，也看見身邊的神隊友。</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
       <p id="demo-note" class="hidden text-center text-sm text-[#8a5f14] bg-[#fff3d1] border border-[#f0c069] rounded-xl px-4 py-2 mb-4"></p>
@@ -303,6 +340,18 @@
     }
     function shareURL() { return SHARE_URL + '?from=share&r=' + VID; }
     track('open', true);
+
+    /* ================= 芋頭包輪播短句 ================= */
+    (function () {
+      var LINES = ['嗨～我是芋頭包，1 月的社會覺察由我帶路 💜', '外表樸素，內在綿密。你身邊也有這樣的神隊友嗎？', '那個總是默默把事情做好的人，你有看見他嗎？',
+        '60 秒、不用打字，來測測你在同事眼中是哪一種神隊友！', '測完記得傳給你的最佳搭班，讓他也被看見喔～'];
+      var el = $('taro-say'), i = 0;
+      if (!el || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      setInterval(function () {
+        el.classList.add('is-fade');
+        setTimeout(function () { i = (i + 1) % LINES.length; el.textContent = LINES[i]; el.classList.remove('is-fade'); }, 350);
+      }, 3800);
+    })();
 
     function buddyOf(a) {
       var sc = {}, order = a.map(function (x, i) { return QUESTIONS[i].map[x]; });
