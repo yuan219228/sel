@@ -2466,25 +2466,17 @@
   <!-- ==================== 🎁 1 月活動自動換檔 ====================
        12/31 以前：完全維持 12 月聖誕感恩活動原樣。
        到了 JAN_SWITCH_AT：首頁紅色徽章與跑馬燈自動改成 1 月活動。
-       ★ 主管選定後只改 JAN_ACTIVITY 一個字：'postman'＝小包子郵差（postman.html）、'buddy'＝神隊友圖鑑（buddy-quiz.html）。
-       （想提前預覽：網址加 ?jan=1；臨時看另一案：?jan=postman 或 ?jan=buddy） -->
+       連到 buddy-quiz.html（隱藏版神隊友圖鑑）。想提前預覽：網址加 ?jan=1 -->
   <script>
     (function () {
-      var JAN_ACTIVITY = 'buddy';
       var JAN_SWITCH_AT = '2027-01-01T00:00:00+08:00';
-      var pick = location.search.match(/[?&]jan=(1|postman|buddy)\b/);
-      if (Date.now() < new Date(JAN_SWITCH_AT).getTime() && !pick) return;
-      if (pick && pick[1] !== '1') JAN_ACTIVITY = pick[1];
+      if (Date.now() < new Date(JAN_SWITCH_AT).getTime() && !/[?&]jan=1/.test(location.search)) return;
       var A = {
         buddy: { url: 'buddy-quiz.html?from=home', color: '#6E46A8', bun: 'xmas-bun-3', badge: '<span>🥟</span><span>1月 測測你是哪種神隊友</span><span aria-hidden="true">→</span>',
           hint: '👆 60 秒、不寫字，測完領限定小禮物！', core: '🧩 1 月核心能力：<b>社會覺察</b>',
           aria: '1月奇美隱藏版神隊友圖鑑，核心能力是社會覺察：60 秒不寫字，測出你在同事眼裡是哪一種神隊友。點此前往',
-          items: ['<b>1 月核心能力：社會覺察</b>', '在醫院上班，你是靠<b>哪一招</b>活下來的？', '60 秒、<b>不寫字</b>，測出你是哪種神隊友', '開鏡頭<b>跟包子合照</b>，傳給最像的同事', '測完領<b>小禮物</b> →'] },
-        postman: { url: 'postman.html?from=home', color: '#B4561C', bun: 'xmas-bun-4', badge: '<span>💌</span><span>1月 小包子郵差幫你送感謝</span><span aria-hidden="true">→</span>',
-          hint: '👆 寫一張卡給想謝謝的同事，包子郵差幫你送！', core: '🧩 1 月核心能力：<b>人際技巧</b>',
-          aria: '1月小包子郵差，核心能力是人際技巧：寫一張感謝卡，小包子郵差幫你送到同事手上。點此前往',
-          items: ['<b>1 月核心能力：人際技巧</b>', '那句還沒說出口的<b>謝謝</b>，寄出去吧', '寫一張卡，<b>小包子郵差</b>幫你送到', '被越多人感謝，<b>禮物越大</b>', '1/4–1/18 開放寄卡 →'] }
-      }[JAN_ACTIVITY === 'postman' ? 'postman' : 'buddy'];
+          items: ['<b>1 月核心能力：社會覺察</b>', '在醫院上班，你是靠<b>哪一招</b>活下來的？', '60 秒、<b>不寫字</b>，測出你是哪種神隊友', '開鏡頭<b>跟包子合照</b>，傳給最像的同事', '測完領<b>小禮物</b> →'] }
+      }.buddy;
       // 換成乾淨的連結（不帶 12 月「打開活動視窗」的點擊事件）
       function swap(a) { var b = a.cloneNode(true); b.href = A.url; a.parentNode.replaceChild(b, a); return b; }
       var badge = document.querySelector('a.xt-badge-pulse');
