@@ -64,24 +64,12 @@
     .taro-dl dd { margin: 0; color: #4a4038; }
 
     /* 芋頭包從左邊翻滾進場（點一下可以再滾一次） */
-    .taro-roll { cursor: pointer; }
-    @media (prefers-reduced-motion: no-preference) { .taro-roll.wait { transform: translateX(-110vw); } .taro-say.wait { opacity: 0; } }
-    .taro-roll.go { animation: taroRoll 2.8s cubic-bezier(.25,.75,.3,1) both; }
-    .taro-roll.go.again { animation: taroRoll2 2.8s cubic-bezier(.25,.75,.3,1) both; }
-    @keyframes taroRoll { 0% { transform: translateX(-110vw) rotate(-900deg); } 72% { transform: translateX(18px) rotate(12deg); } 86% { transform: translateX(-6px) rotate(-5deg); } 100% { transform: none; } }
-    @keyframes taroRoll2 { 0% { transform: translateX(-110vw) rotate(-900deg); } 72% { transform: translateX(18px) rotate(12deg); } 86% { transform: translateX(-6px) rotate(-5deg); } 100% { transform: none; } }
-    .taro-say.go { animation: sayIn .45s ease 2.7s both; }
+    .taro-roll { cursor: pointer; animation: taroRoll 1.7s cubic-bezier(.22,.8,.32,1) both; }
+    .taro-roll.again { animation: taroRoll2 1.7s cubic-bezier(.22,.8,.32,1) both; }
+    @keyframes taroRoll { 0% { transform: translateX(-110vw) rotate(-1080deg); } 72% { transform: translateX(18px) rotate(12deg); } 86% { transform: translateX(-6px) rotate(-5deg); } 100% { transform: none; } }
+    @keyframes taroRoll2 { 0% { transform: translateX(-110vw) rotate(-1080deg); } 72% { transform: translateX(18px) rotate(12deg); } 86% { transform: translateX(-6px) rotate(-5deg); } 100% { transform: none; } }
+    .taro-say { animation: sayIn .45s ease 1.6s both; }
     @keyframes sayIn { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
-
-    /* 社會覺察四個能力 */
-    .sa-skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .sa-skills span { background: linear-gradient(180deg, #8a63c4, #6E46A8); color: #fff; font-weight: 800; font-size: 14.5px; padding: 6px 14px; border-radius: 9999px; box-shadow: 0 6px 14px -8px rgba(110,70,168,.8); }
-    .sa-learn { margin-top: 18px; border-radius: 22px; background: linear-gradient(160deg, #f6f0fc, #efe6fa); border: 1.5px solid #d8c6f0; padding: 16px 18px; }
-    .sa-learn h3 { font-weight: 900; color: #4a2a80; font-size: 17px; display: flex; align-items: center; gap: 8px; }
-    .sa-learn ul { display: grid; gap: 8px; margin-top: 10px; }
-    @media (min-width: 640px) { .sa-learn ul { grid-template-columns: 1fr 1fr; } }
-    .sa-learn li { background: #fffdf9; border-radius: 14px; padding: 9px 12px; font-size: 14.5px; line-height: 1.55; color: #4a4038; }
-    .sa-learn li b { color: #6E46A8; display: block; font-size: 15px; }
 
     /* 題目 */
     .q-wrap { display: none; } .q-wrap.is-show { display: block; animation: slideIn .35s ease both; }
@@ -171,8 +159,8 @@
           <p id="players" class="text-sm text-white/70 mt-4" aria-live="polite"></p>
         </div>
         <div class="w-full md:w-80 shrink-0">
-          <div id="taro-say" class="taro-say wait" role="status" aria-live="polite">嗨～我是芋頭包，1 月的社會覺察由我帶路 💜</div>
-          <div id="taro-roll" class="taro-roll wait" title="點我，芋頭包再滾一次！"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div>
+          <div id="taro-say" class="taro-say" role="status" aria-live="polite">嗨～我是芋頭包，1 月的社會覺察由我帶路 💜</div>
+          <div id="taro-roll" class="taro-roll" title="點我，芋頭包再滾一次！"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div>
           <p class="text-center"><span class="taro-tag">1 月帶路人・社會覺察・芋頭包</span></p>
           <div class="grid grid-cols-2 gap-2 mt-4" id="mini-types"></div>
         </div>
@@ -192,13 +180,10 @@
             <div class="taro-quote">大家好，我是芋頭包 💜<br>我的外表看起來很樸素，但切開來，裡面是綿綿密密的紫色。<br>就像醫院裡很多同事：默默補位、安靜拆彈、接住情緒、逗大家笑。<br>他們的好，不一定會被說出來，但只要用心看，就看得見。<br>1 月由我接下奶皇包的棒子，陪你花 60 秒，找出你在同事眼中的「隱藏版神隊友」身分！</div>
             <dl class="taro-dl">
               <dt>代表能力</dt><dd>社會覺察 Social Awareness</dd>
-              <dt>擅長</dt><dd>有能力理解、同理別人，能夠尊重不同的背景和文化，並知道一般社會規範，認識家庭、學校和社區能提供的資源和支持。</dd>
+              <dt>擅長</dt><dd>站在別人的角度想，理解並同理不同背景、不同角色的人；看見同事的長處與默默的付出，也察覺團隊裡的氣氛和需要；知道哪裡有資源、該向誰求助，讓大家都被好好接住。</dd>
               <dt>隨身寶物</dt><dd>一顆紫色愛心，提醒自己：用心去看、去感受，就能看見同事沒說出口的辛苦，也看見每個人在團隊裡不一樣的價值。</dd>
               <dt>1 月任務</dt><dd>擔任《隱藏版神隊友圖鑑》主持人，陪大家看見自己，也看見身邊的神隊友。</dd>
             </dl>
-            <div class="sa-skills" aria-label="社會覺察的四個能力">
-              <span>🤝 尊重他人</span><span>💜 培養同理心</span><span>🌈 欣賞多樣性</span><span>👀 了解他人觀點、看法</span>
-            </div>
           </div>
         </div>
       </div>
@@ -221,15 +206,6 @@
         <h2 id="r-title" class="serif text-center text-3xl sm:text-4xl font-black text-[#4a2a80] mb-4"></h2>
         <img id="card-img" class="card-img pop-in" alt="" />
         <p class="text-center text-sm text-sub-text mt-2">📱 手機：長按圖卡即可儲存</p>
-        <div class="sa-learn">
-          <h3><img src="./public/xmas-bun-3.png" alt="" class="w-8" onerror="this.remove()" />你剛剛練習了「社會覺察」</h3>
-          <ul>
-            <li><b>👀 了解他人觀點、看法</b>你剛剛用同事的眼光看自己：「同事眼中的你」就是這個練習。</li>
-            <li><b>🌈 欣賞多樣性</b>四種神隊友各有長處，單位裡有不同的人，團隊才完整。</li>
-            <li><b>🤝 尊重他人</b>沒有哪一種比較好。你的「最佳搭班」，往往是跟你最不一樣的人。</li>
-            <li><b>💜 培養同理心</b>想想你的最佳搭班今天辛不辛苦？傳這張卡給他，謝謝他一聲。</li>
-          </ul>
-        </div>
         <div class="grid sm:grid-cols-3 gap-3 mt-5">
           <button id="btn-cam" class="btn-main" type="button">📸 開鏡頭跟包子合照</button>
           <button id="btn-share" class="btn-ghost" type="button">📤 傳給同事測測看</button>
@@ -323,7 +299,7 @@
         skill: '接住別人的情緒，讓浪先停在你這裡。', eyes: '「撐不住的時候，第一個想找你說話。」',
         tip: '防波堤也需要保養：今天誰接住了你？', mate: 'ice', mateWhy: '你接住情緒、他把大家逗笑，單位氣氛滿分。' },
       ice:    { name: '氣氛急救破冰包', emo: '😆', c1: '#F28C8C', c2: '#C8463D', ink: '#7a1f1a',
-        skill: '一句話，讓整個單位重新開機。', eyes: '「有你在的班，再累都笑得出來。」',
+        skill: '一句話，讓整個護理站重新開機。', eyes: '「有你在的班，再累都笑得出來。」',
         tip: '逗大家笑的人，也可以說自己累。', mate: 'warm', mateWhy: '你帶來笑聲、他接住眼淚，一剛一柔剛剛好。' }
     };
     // 題目（選項順序與 Quiz.gs 的 ANSWER_MAP 一致）
@@ -377,17 +353,8 @@
     (function () {
       var LINES = ['嗨～我是芋頭包，1 月的社會覺察由我帶路 💜', '外表樸素，內在綿密。你身邊也有這樣的神隊友嗎？', '那個總是默默把事情做好的人，你有看見他嗎？',
         '60 秒、不用打字，來測測你在同事眼中是哪一種神隊友！', '測完記得傳給你的最佳搭班，讓他也被看見喔～'];
-      var roll = $('taro-roll'), sayEl = $('taro-say');
-      // 手機上芋頭包在第一屏下方：等它捲進畫面才開始翻滾，同仁才看得到
-      function go() { roll.classList.remove('wait'); sayEl.classList.remove('wait'); roll.classList.add('go'); sayEl.classList.add('go'); }
-      if (roll && sayEl) {
-        if ('IntersectionObserver' in window) {
-          // 觀察包子下方的名牌：名牌出現在畫面上，代表包子整隻都看得到了（翻滾中的包子本身在畫面外，不能拿來觀察）
-          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { go(); io.disconnect(); } }, { threshold: 1 });
-          io.observe(roll.nextElementSibling || roll.parentNode);
-        } else go();
-        roll.addEventListener('click', function () { roll.classList.toggle('again'); });
-      }
+      var roll = $('taro-roll');
+      if (roll) roll.addEventListener('click', function () { roll.classList.toggle('again'); });
       var el = $('taro-say'), i = 0;
       if (el) el.addEventListener('animationend', function () { el.style.animation = 'none'; });
       if (!el || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
