@@ -84,7 +84,7 @@ var API_URL = 'https://script.google.com/macros/s/xxxxxxxx/exec';
 ### 步驟 4：上傳網站
 
 正式網站上**只需要更新 `index-static.html`**（其他頁面與圖片原本就在網站上）。把它上傳，**取代**原本的
-`https://www.chimei.org.tw/main/cmh_department/59400/SEL/index-static.html`
+`https://www.chimei.org.tw/main/cmh_department/54200/SEL/index-static.html`
 （要和 `public/` 資料夾在同一層）。上傳前建議先備份原檔。
 
 ### 步驟 5：上線後檢查
