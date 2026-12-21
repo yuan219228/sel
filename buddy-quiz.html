@@ -384,8 +384,9 @@
     $('mini-types').innerHTML = Object.keys(TYPES).map(function (k) { return '<div class="mini"><i aria-hidden="true">' + TYPES[k].emo + '</i>' + esc(TYPES[k].name) + '</div>'; }).join('');
     function showPenLeft(n) {
       if (n == null) return;
-      $('pen-left').textContent = n > 0 ? '🎁 限量小禮物還剩 ' + n + ' 份' : '🎁 小禮物已送完，可登記候補';
-      $('pen-left2').textContent = n > 0 ? '（還剩 ' + n + ' 份）' : '（已搶完，可登記候補）';
+      // 不顯示剩餘份數；只有送完時才提示可以登記候補
+      $('pen-left').textContent = n > 0 ? '🎁 測完領限量小禮物' : '🎁 小禮物已送完，可登記候補';
+      $('pen-left2').textContent = n > 0 ? '' : '（已送完，可登記候補）';
     }
     if (DEMO) { showPenLeft(demoState.left); $('players').textContent = '已經有 1,284 位同事測出自己的神隊友類型'; }
     else fetch(API_URL + '?action=penstats&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
