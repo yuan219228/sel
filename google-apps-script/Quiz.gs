@@ -22,7 +22,7 @@ const JAN = {
 
 const QUIZ_SHEET = '一月神隊友測驗';
 const QUIZ_HEADERS = ['時間', '測驗ID', '角色', 'Q1 混亂時', 'Q2 同事撐不住', 'Q3 下班那刻', '第一次來小棧？', '看見價值(1-5)',
-  '人事號', '姓名', '身分', '領取序號', '領取時間', '已領取', '領取備註', '訪客代碼', '來源', '推薦人代碼'];
+  '人事號', '姓名', '身分', '登記狀態', '領取時間', '已領取', '領取備註', '訪客代碼', '來源', '推薦人代碼'];
 const QZ = { TIME: 0, QID: 1, TYPE: 2, A1: 3, A2: 4, A3: 5, FIRST: 6, SEE: 7, PID: 8, NAME: 9, ROLE: 10, SERIAL: 11, STIME: 12, GOT: 13, NOTE: 14, VID: 15, FROM: 16, REF: 17 };
 const JAN_SUMMARY = '一月成效摘要';
 const EV_SHEET = '一月互動紀錄';   // 匿名：只有隨機訪客代碼，沒有姓名／人事號
@@ -58,7 +58,7 @@ function getQuizSheet_() {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, QUIZ_HEADERS.length).setFontWeight('bold').setBackground('#EDE3F7');
     sh.getRange('B:B').setFontColor('#999999');
-    sh.getRange('L1').setNote('領取時：Ctrl+F 搜尋序號 → 核對員工證的「姓名＋人事號」→ 勾選「已領取」。');
+    sh.getRange('L1').setNote('不發序號。領取時：Ctrl+F 搜尋人事號 → 核對員工證的「姓名＋人事號」→ 登記狀態是「已登記」才發 → 勾選「已領取」。「候補」等月底有剩再通知。');
   }
   return sh;
 }
@@ -82,8 +82,8 @@ function buildJanSummary() {
     ['【社會覺察】看見價值 平均（1–5）', '=IFERROR(AVERAGE(' + Q + 'H:H),"")'],
     ['看見價值 ≥ 4 分比例', '=IFERROR(COUNTIF(' + Q + 'H:H,">=4")/COUNT(' + Q + 'H:H),"")'],
     ['', ''],
-    ['【領取】老朋友（12 月留言者）', '=COUNTIFS(' + Q + 'K:K,"老朋友",' + Q + 'L:L,"SEL-*")'],
-    ['新面孔', '=COUNTIFS(' + Q + 'K:K,"新面孔",' + Q + 'L:L,"SEL-*")'],
+    ['【領取】老朋友（12 月留言者）', '=COUNTIFS(' + Q + 'K:K,"老朋友",' + Q + 'L:L,"已登記")'],
+    ['新面孔', '=COUNTIFS(' + Q + 'K:K,"新面孔",' + Q + 'L:L,"已登記")'],
     ['候補（小禮物已發完）', '=COUNTIF(' + Q + 'L:L,"*候補*")'],
     ['已實際領取', '=COUNTIF(' + Q + 'N:N,TRUE)'],
     ['', ''],
@@ -163,15 +163,6 @@ function hit_(key, limit, sec) {
   cache.put(key, String(n + 1), sec);
   return true;
 }
-function newSerial_(used) {
-  const A = 'ACDEFHJKMNPRTUVWXY3479'; // 去掉容易看錯的字
-  for (let t = 0; t < 50; t++) {
-    let s = 'SEL-';
-    for (let i = 0; i < 4; i++) s += A.charAt(Math.floor(Math.random() * A.length));
-    if (!used[s]) return s;
-  }
-  return 'SEL-' + Date.now().toString(36).toUpperCase().slice(-5);
-}
 function buddyOf_(ans) {
   const score = {}, order = [];
   ans.forEach(function (a, i) { const t = ANSWER_MAP[i][a]; score[t] = (score[t] || 0) + 1; order.push(t); });
@@ -247,12 +238,12 @@ function janPost_(d) {
     const me = dec[pid];
     if (me && !me.names[name]) return json_({ ok: false, error: 'name_mismatch' });
     const role = me ? '老朋友' : '新面孔';
-    const reply = function (serial) {
-      return json_({ ok: true, role: role, serial: serial.replace(/（.*$/, ''), waitlist: serial.indexOf('候補') > -1,
+    const reply = function (status) {   // 不發序號：只回「已登記」或「候補」
+      return json_({ ok: true, role: role, waitlist: String(status).indexOf('候補') > -1,
         warmth: me ? me.warmth : null, pickup: { place: JAN.PICKUP_PLACE, time: JAN.PICKUP_TIME } });
     };
 
-    // 已經領過：回傳原本的序號（一人一份）
+    // 已經登記過：回傳原本的登記狀態（一人一份）
     for (let i = 0; i < rows.length; i++) {
       if (normPid_(rows[i][QZ.PID]) === pid && rows[i][QZ.SERIAL]) return reply(String(rows[i][QZ.SERIAL]));
     }
@@ -262,13 +253,10 @@ function janPost_(d) {
     if (rows[at][QZ.PID]) return json_({ ok: false, error: 'quiz_used' });
 
     const c = penCounts_(rows);
-    const used = {};
-    rows.forEach(function (r) { if (r[QZ.SERIAL]) used[String(r[QZ.SERIAL]).replace(/（.*$/, '')] = 1; });
-    let serial = newSerial_(used);
-    if (c.left <= 0) serial += '（候補）';
-    sh.getRange(at + 2, QZ.PID + 1, 1, 5).setValues([[pid, name, role, serial, new Date()]]);
+    const status = c.left > 0 ? '已登記' : '候補';
+    sh.getRange(at + 2, QZ.PID + 1, 1, 5).setValues([[pid, name, role, status, new Date()]]);
     CacheService.getScriptCache().remove('penstats');
-    return reply(serial);
+    return reply(status);
   }
   return json_({ ok: false, error: 'unknown_action' });
 }
