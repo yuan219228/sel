@@ -231,7 +231,7 @@
           <h3 class="serif text-2xl font-bold text-[#4a2a80]">🎁 領取 1 月小禮物</h3>
           <ul class="text-base text-sub-text mt-2 leading-relaxed">
             <li>✔ 測完就能領，<b class="text-warm-text">每人一份</b>，限量送完為止 <span id="pen-left2" class="font-bold text-[#6E46A8]"></span></li>
-            <li>✔ 輸入人事號＋姓名登記，憑員工證到窗口領取</li>
+            <li>✔ 輸入人事號＋姓名登記</li>
           </ul>
           <form id="f-pen" class="grid sm:grid-cols-2 gap-3 mt-4" novalidate>
             <label class="flex flex-col gap-1 font-bold text-[#3b2f25]">人事號<input id="in-pid" class="field" autocomplete="off" maxlength="20" placeholder="例如 A12345" /></label>
@@ -610,15 +610,14 @@
         btn.disabled = false; btn.textContent = '登記領取 →';
         if (!d || !d.ok) { $('pen-err').textContent = errText(d); return; }
         var hello = d.role === '老朋友'
-          ? '👋 <b>老朋友你好！</b>你 12 月寫的感謝，收到了 <b>♥ ' + (d.warmth || 0) + '</b> 個同事的溫暖。1 月小禮物已幫你登記好了！'
-          : '🎉 <b>謝謝你來玩！</b>小禮物已幫你登記好了。';
-        if (d.waitlist) hello = '⏳ 小禮物已經送完了，你已登記候補，有剩會依序通知。';
+          ? '👋 <b>老朋友你好！</b>你 12 月寫的感謝，收到了 <b>♥ ' + (d.warmth || 0) + '</b> 個同事的溫暖。'
+          : '🎉 <b>謝謝你來玩！</b>';
         $('f-pen').classList.add('hidden');
         $('pen-out').classList.remove('hidden');
-        $('pen-out').innerHTML = '<p class="text-base mt-4 mb-4">' + hello + '</p><div class="ticket p-6 text-center"><p class="text-sm text-[#f1dca2]/80 font-bold tracking-widest">' + (d.waitlist ? '候補登記' : '領取登記完成') + '</p>' +
-          '<div class="serial my-2" style="letter-spacing:.04em;font-family:\'Noto Serif TC\',serif;font-size:clamp(28px,7vw,40px)">' + (d.waitlist ? '⏳ 候補中' : '✅ ' + esc(name)) + '</div><div class="grid sm:grid-cols-2 gap-3 text-left text-base mt-3 pt-4 border-t border-dashed border-[#f1dca2]/40">' +
-          '<p><span class="text-[#f1dca2] font-bold">📍 領取窗口</span><br>' + esc(d.pickup.place) + '</p><p><span class="text-[#f1dca2] font-bold">🕘 領取時間</span><br>' + esc(d.pickup.time) + '</p></div>' +
-          '<p class="text-sm text-white/80 mt-3">' + (d.waitlist ? '有剩會依序通知你。' : '到窗口出示員工證，報人事號就能領取。一人一份。') + '</p></div>';
+        $('pen-out').innerHTML = '<p class="text-base mt-4 mb-4">' + hello + '</p><div class="ticket p-6 text-center">' +
+          '<div class="serial my-2" style="letter-spacing:.04em;font-family:\'Noto Serif TC\',serif;font-size:clamp(28px,7vw,40px)">✅ 登記完成</div>' +
+          '<p class="text-lg font-bold text-[#f1dca2]">' + esc(name) + '</p>' +
+          '<p class="text-base text-white/90 mt-4 pt-4 border-t border-dashed border-[#f1dca2]/40">📧 領取通知將會透過<br class="sm:hidden" /> Outlook 信箱寄送</p></div>';
         if (DEMO) showPenLeft(demoState.left);
       }).catch(function () { btn.disabled = false; btn.textContent = '登記領取 →'; $('pen-err').textContent = errText(null); });
     });
