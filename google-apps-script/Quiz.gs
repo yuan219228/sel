@@ -22,8 +22,8 @@ const JAN = {
 
 const QUIZ_SHEET = '一月神隊友測驗';
 const QUIZ_HEADERS = ['時間', '測驗ID', '角色', 'Q1 混亂時', 'Q2 同事撐不住', 'Q3 下班那刻', '第一次來小棧？', '看見價值(1-5)',
-  '人事號', '姓名', '身分', '登記狀態', '領取時間', '已領取', '領取備註', '訪客代碼', '來源', '推薦人代碼'];
-const QZ = { TIME: 0, QID: 1, TYPE: 2, A1: 3, A2: 4, A3: 5, FIRST: 6, SEE: 7, PID: 8, NAME: 9, ROLE: 10, SERIAL: 11, STIME: 12, GOT: 13, NOTE: 14, VID: 15, FROM: 16, REF: 17 };
+  '人事號', '姓名', '身分', '登記狀態', '領取時間', '已領取', '領取備註', '訪客代碼', '來源', '推薦人代碼', '通知 Email'];
+const QZ = { TIME: 0, QID: 1, TYPE: 2, A1: 3, A2: 4, A3: 5, FIRST: 6, SEE: 7, PID: 8, NAME: 9, ROLE: 10, SERIAL: 11, STIME: 12, GOT: 13, NOTE: 14, VID: 15, FROM: 16, REF: 17, EMAIL: 18 };
 const JAN_SUMMARY = '一月成效摘要';
 const EV_SHEET = '一月互動紀錄';   // 匿名：只有隨機訪客代碼，沒有姓名／人事號
 const EV_HEADERS = ['時間', '事件', '訪客代碼', '來源', '推薦人代碼', '角色', '裝置'];
@@ -227,7 +227,8 @@ function janPost_(d) {
 
   if (d.action === 'pen') {
     const pid = normPid_(clean_(d.pid, 20)), name = normName_(clean_(d.name, 30)), qid = String(d.qid || '').replace(/[^0-9a-f]/g, '');
-    if (!pid || !name || !qid) return json_({ ok: false, error: 'invalid' });
+    const email = clean_(d.email, 100).replace(/\s+/g, '');   // 院內或私人信箱都可以，用來寄領取通知
+    if (!pid || !name || !qid || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) return json_({ ok: false, error: 'invalid' });
     const win = janWindow_(pid);
     if (win !== 'open') return json_({ ok: false, error: win, openAt: JAN.OPEN_AT });
     if (!hit_('penrate', 300, 60) || !hit_('p:' + pid, JAN.VERIFY_LIMIT, 600)) return json_({ ok: false, error: 'rate_limited' });
@@ -255,6 +256,7 @@ function janPost_(d) {
     const c = penCounts_(rows);
     const status = c.left > 0 ? '已登記' : '候補';
     sh.getRange(at + 2, QZ.PID + 1, 1, 5).setValues([[pid, name, role, status, new Date()]]);
+    sh.getRange(at + 2, QZ.EMAIL + 1).setValue(email);
     CacheService.getScriptCache().remove('penstats');
     return reply(status);
   }
