@@ -231,12 +231,12 @@
           <h3 class="serif text-2xl font-bold text-[#4a2a80]">🎁 領取 1 月小禮物</h3>
           <ul class="text-base text-sub-text mt-2 leading-relaxed">
             <li>✔ 測完就能領，<b class="text-warm-text">每人一份</b>，限量送完為止 <span id="pen-left2" class="font-bold text-[#6E46A8]"></span></li>
-            <li>✔ 輸入人事號＋姓名＋Email 登記</li>
+            <li>✔ 輸入人事號＋姓名登記（Email 選填）</li>
           </ul>
           <form id="f-pen" class="grid sm:grid-cols-2 gap-3 mt-4" novalidate>
             <label class="flex flex-col gap-1 font-bold text-[#3b2f25]">人事號<input id="in-pid" class="field" autocomplete="off" maxlength="20" placeholder="例如 A12345" /></label>
             <label class="flex flex-col gap-1 font-bold text-[#3b2f25]">姓名<input id="in-name" class="field" autocomplete="off" maxlength="30" placeholder="請填全名" /></label>
-            <label class="sm:col-span-2 flex flex-col gap-1 font-bold text-[#3b2f25]">Email<span class="text-sm font-normal text-sub-text">院內信箱或私人信箱都可以，領取通知會寄到這裡</span><input id="in-email" type="email" inputmode="email" class="field" autocomplete="email" maxlength="100" placeholder="例如 A12345@chimei.org.tw" /></label>
+            <label class="sm:col-span-2 flex flex-col gap-1 font-bold text-[#3b2f25]">Email（選填）<span class="text-sm font-normal text-sub-text">想收到私人信箱就填這裡；沒填的話，領取通知會寄到你的院內信箱</span><input id="in-email" type="email" inputmode="email" class="field" autocomplete="email" maxlength="100" placeholder="例如 abc@gmail.com（可空白）" /></label>
             <p class="sm:col-span-2 text-sm text-[#7a4a10] bg-[#fff3d1] rounded-xl px-3 py-2">🔒 只用來登記領取、寄送領取通知、避免重複領取，只存在主辦單位後台。</p>
             <p id="pen-err" class="sm:col-span-2 text-sm font-semibold text-[#c8463d] min-h-[1.25rem]" role="status"></p>
             <div class="sm:col-span-2 text-center"><button id="btn-pen" class="btn-main text-lg" type="submit">登記領取 →</button></div>
@@ -372,7 +372,7 @@
       return sc[order[1]] === max ? order[1] : sc[order[0]] === max ? order[0] : order[2];
     }
     var ERR = { not_yet: '領取還沒開放喔！開放時間：', closed: '領取已截止，謝謝你的參與 🥟', rate_limited: '嘗試太多次了，請 10 分鐘後再試。',
-      busy: '同時太多人在玩，請幾秒後再按一次。', invalid: '資料格式不正確，請再檢查一次（Email 也要填）。', name_mismatch: '這個人事號在 12 月有登記，但姓名對不起來，請填全名（不含空格）。',
+      busy: '同時太多人在玩，請幾秒後再按一次。', invalid: '資料格式不正確，請再檢查一次。', name_mismatch: '這個人事號在 12 月有登記，但姓名對不起來，請填全名（不含空格）。',
       no_quiz: '找不到你的測驗紀錄，請重新測一次再領。', quiz_used: '這次測驗已經用來領過小禮物了。', unknown_action: '功能尚未開通（後台還沒更新），請稍後再來。' };
     function errText(d) {
       if (!d) return '連線失敗，請檢查網路後再試一次。';
@@ -606,7 +606,7 @@
       if (!pid) { $('pen-err').textContent = '請填寫人事號'; $('in-pid').focus(); return; }
       if (!name) { $('pen-err').textContent = '請填寫姓名'; $('in-name').focus(); return; }
       var email = $('in-email').value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('pen-err').textContent = '請填寫正確的 Email（院內或私人信箱都可以）'; $('in-email').focus(); return; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('pen-err').textContent = 'Email 格式不正確；不想填可以空白，會寄到院內信箱'; $('in-email').focus(); return; }
       if (!qid) { $('pen-err').textContent = '要先完成測驗才能領小禮物喔'; return; }
       $('pen-err').textContent = ''; var btn = $('btn-pen'); btn.disabled = true; btn.textContent = '處理中…';
       api({ action: 'pen', qid: qid, pid: pid, name: name, email: email }).then(function (d) {
@@ -621,7 +621,7 @@
           '<div class="serial my-2" style="letter-spacing:.04em;font-family:\'Noto Serif TC\',serif;font-size:clamp(28px,7vw,40px)">✅ 登記完成</div>' +
           '<p class="text-lg font-bold text-[#f1dca2]">' + esc(name) + '</p>' +
           '<p class="text-base text-white/90 mt-4 pt-4 border-t border-dashed border-[#f1dca2]/40">📧 領取通知將會透過<br class="sm:hidden" /> Outlook 信箱寄送</p>' +
-          '<p class="text-sm text-white/70 mt-1 break-all">寄到：' + esc(email) + '</p></div>';
+          '<p class="text-sm text-white/70 mt-1 break-all">寄到：' + (email ? esc(email) : '你的院內信箱') + '</p></div>';
         if (DEMO) showPenLeft(demoState.left);
       }).catch(function () { btn.disabled = false; btn.textContent = '登記領取 →'; $('pen-err').textContent = errText(null); });
     });

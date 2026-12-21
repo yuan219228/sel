@@ -16,6 +16,7 @@ const JAN = {
   TEST_PIDS: [],                           // 開放前可先測試領取的人事號，例如 ['A12345']
   PICKUP_PLACE: '（請填：領取窗口，例如 第一醫療大樓 B1 ○○櫃台）',
   PICKUP_TIME:  '（請填：領取時間，例如 1/31 前週一至週五 09:00–16:30）',
+  STAFF_MAIL_DOMAIN: '@chimei.org.tw',   // 沒填 Email 時寄到院內信箱：人事號＋這個網域
   GIFT_TOTAL: 400,     // 1 月小禮物總份數：每人一份、先到先得，送完登記候補（12 月的小禮物另行發放）
   VERIFY_LIMIT: 8      // 同一個人事號 10 分鐘內最多嘗試幾次
 };
@@ -48,6 +49,36 @@ const ANSWER_TEXT = [
 /* ---------------- 管理者選單 ---------------- */
 
 // 管理者選單統一寫在 Code.gs 的 onOpen（「🥟 SEL 小棧」）。
+
+// 選單「神隊友圖鑑：產生寄信名單」：把登記好的同仁整理成一頁，信箱已用分號串好，可以直接貼到 Outlook
+const MAIL_SHEET = '一月寄信名單';
+function buildJanMailList() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const rows = getQuizSheet_().getDataRange().getValues().slice(1);
+  const ok = [], wait = [];
+  rows.forEach(function (r) {
+    const st = String(r[QZ.SERIAL] || ''), mail = String(r[QZ.EMAIL] || '').trim();
+    if (!st || !mail) return;
+    (st.indexOf('候補') > -1 ? wait : ok).push([String(r[QZ.NAME]), String(r[QZ.PID]).replace(/^'/, ''), mail, r[QZ.GOT] === true ? '已領' : '']);
+  });
+  let sh = ss.getSheetByName(MAIL_SHEET);
+  if (sh) sh.clear(); else sh = ss.insertSheet(MAIL_SHEET);
+  const join = function (list) { return list.map(function (x) { return x[2]; }).join('; '); };
+  const out = [
+    ['① 寄「可以領取」通知：複製下面這一格，貼到 Outlook 的「密件副本（BCC）」', '', '', ''],
+    [join(ok) || '（目前還沒有人登記）', '', '', ''],
+    ['② 候補名單（小禮物有剩再寄）：複製下面這一格', '', '', ''],
+    [join(wait) || '（目前沒有候補）', '', '', ''],
+    ['', '', '', ''],
+    ['姓名', '人事號', '寄送信箱', '已領取']
+  ].concat(ok).concat(wait.map(function (x) { return [x[0] + '（候補）', x[1], x[2], x[3]]; }));
+  sh.getRange(1, 1, out.length, 4).setValues(out);
+  sh.getRange('A1').setFontWeight('bold'); sh.getRange('A3').setFontWeight('bold'); sh.getRange(6, 1, 1, 4).setFontWeight('bold').setBackground('#EDE3F7');
+  sh.getRange('A2').setWrap(true).setBackground('#FFF8E1'); sh.getRange('A4').setWrap(true).setBackground('#FFF8E1');
+  sh.setColumnWidth(1, 560); sh.setColumnWidth(2, 120); sh.setColumnWidth(3, 260);
+  ss.setActiveSheet(sh);
+  ss.toast('可以領取 ' + ok.length + ' 人、候補 ' + wait.length + ' 人', '寄信名單已更新', 6);
+}
 
 function getQuizSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -227,8 +258,9 @@ function janPost_(d) {
 
   if (d.action === 'pen') {
     const pid = normPid_(clean_(d.pid, 20)), name = normName_(clean_(d.name, 30)), qid = String(d.qid || '').replace(/[^0-9a-f]/g, '');
-    const email = clean_(d.email, 100).replace(/\s+/g, '');   // 院內或私人信箱都可以，用來寄領取通知
-    if (!pid || !name || !qid || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) return json_({ ok: false, error: 'invalid' });
+    let email = clean_(d.email, 100).replace(/\s+/g, '');   // 選填：私人信箱；沒填就寄院內信箱（人事號@chimei.org.tw）
+    if (!pid || !name || !qid || (email && !/^[^@]+@[^@]+\.[^@]+$/.test(email))) return json_({ ok: false, error: 'invalid' });
+    if (!email) email = pid.toLowerCase() + JAN.STAFF_MAIL_DOMAIN;
     const win = janWindow_(pid);
     if (win !== 'open') return json_({ ok: false, error: win, openAt: JAN.OPEN_AT });
     if (!hit_('penrate', 300, 60) || !hit_('p:' + pid, JAN.VERIFY_LIMIT, 600)) return json_({ ok: false, error: 'rate_limited' });

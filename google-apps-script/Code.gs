@@ -187,5 +187,6 @@ function doPost(e) {
 function onOpen() {
   const m = SpreadsheetApp.getUi().createMenu('🥟 SEL 小棧');
   if (typeof buildJanSummary === 'function') m.addItem('神隊友圖鑑：建立／更新一月成效摘要', 'buildJanSummary');
+  if (typeof buildJanMailList === 'function') m.addItem('神隊友圖鑑：產生寄信名單', 'buildJanMailList');
   m.addToUi();
 }
