@@ -16,13 +16,13 @@ window.SEL_RELAY = {
       title: '隱藏版神隊友圖鑑', url: 'buddy-quiz.html',
       teaser: '60 秒測出你在同事眼裡是哪一種神隊友，還能跟包子合照。' },
     { id: '2027-02', month: '2 月',  core: '自我覺察',   color: '#D9452F', bun: './public/xmas-bun-1.png', status: 'soon',
-      title: '盲點小測驗', url: '',
-      teaser: '1 月你測出了「同事眼中的你」，2 月換看見「自己沒發現的你」：1 分鐘找出你的壓力訊號。' },
+      title: '敬請期待', url: '',   // 活動名稱還沒公布
+      teaser: '' },
     { id: '2027-03', month: '3 月',  core: '自我管理',   color: '#2A86A8', bun: './public/xmas-bun-2.png', status: 'soon',
-      title: '30 秒微喘息抽卡', url: '',
-      teaser: '2 月找到你的壓力訊號，3 月抽一張 30 秒微喘息卡，在交班前、按電梯時就能做。' },
+      title: '敬請期待', url: '',
+      teaser: '' },
     { id: '2027-04', month: '4 月',  core: '負責任的決策', color: '#5E8C24', bun: './public/xmas-bun-5.png', status: 'soon',
-      title: '五核心收官・全院能力地圖', url: '',
-      teaser: '最後一站：一個兩難情境、一次選擇，點亮你的第五顆包子，一起拼出全院 SEL 能力地圖。' }
+      title: '敬請期待', url: '',
+      teaser: '' }
   ]
 };
