@@ -2495,7 +2495,14 @@
       window.addEventListener('xt-modal-open', function () { var c = document.getElementById('xt-modal-close'); if (c) c.click(); });
       if (location.hash === '#xmas-thanks') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
       var mascot = document.querySelector('img[src="./public/sel-mascots-xmas.png"]');
-      if (mascot) { mascot.src = './public/sel-mascots-cutout.png'; mascot.alt = 'SEL 五大能力包子：自我覺察、自我管理、社會覺察、人際關係技巧、負責任的決策'; }
+      if (mascot) {   // 1 月主圖：社會覺察芋頭包站 C 位（圖有米色底，用柔邊淡出融進背景）
+        mascot.src = './public/sel-mascots-jan.webp';
+        mascot.alt = 'SEL 五大能力包子，中間披著紫色披風的是 1 月主角「社會覺察」芋頭包，旁邊是自我覺察、自我管理、人際技巧、負責任的決策';
+        mascot.style.filter = 'none';
+        var fade = 'radial-gradient(ellipse 72% 70% at 50% 52%, #000 62%, transparent 100%)';
+        mascot.style.webkitMaskImage = fade; mascot.style.maskImage = fade;
+        mascot.onerror = function () { this.onerror = null; this.style.webkitMaskImage = this.style.maskImage = 'none'; this.src = './public/sel-mascots-cutout.png'; };
+      }
 
       // 換成乾淨的連結（不帶 12 月「打開活動視窗」的點擊事件）
       function swap(a) { var b = a.cloneNode(true); b.href = A.url; a.parentNode.replaceChild(b, a); return b; }
