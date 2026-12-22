@@ -60,6 +60,19 @@
     @media (max-width: 640px) { .taro-card { grid-template-columns: 1fr; text-align: center; } }
     .taro-quote { position: relative; background: #f6f0fc; border-radius: 18px; padding: 14px 18px; color: #3d2a5c; font-size: 16px; line-height: 1.8; text-align: left; }
     .taro-quote p + p { margin-top: 6px; }
+    /* 凸顯社會覺察・芋頭包 */
+    .sa-plate { display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 9999px;
+      background: linear-gradient(180deg, #fff6dd, #f1dca2); color: #4a2a80; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45), 0 0 0 3px rgba(255,255,255,.25); }
+    .sa-plate img { width: 40px; height: 40px; object-fit: contain; border-radius: 50%; background: #6E46A8; padding: 3px; }
+    .sa-plate b { font-size: 17px; font-weight: 900; letter-spacing: .04em; } .sa-plate small { display: block; font-size: 11.5px; font-weight: 700; color: #7a5a30; line-height: 1.2; }
+    .taro-halo { position: relative; }
+    .taro-halo::before { content: ""; position: absolute; left: 50%; top: 52%; width: 92%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(circle, rgba(241,220,162,.55) 0%, rgba(162,127,214,.35) 45%, rgba(110,70,168,0) 70%); pointer-events: none; }
+    .taro-box { background: linear-gradient(160deg, #7d55b8 0%, #5b3790 60%, #3e2470 100%); color: #fff; border: none; }
+    .taro-box .taro-quote { background: rgba(255,255,255,.95); }
+    .taro-box .taro-dl dt { color: #f1dca2; } .taro-box .taro-dl dd { color: #f3ecfb; }
+    .sa-what { margin-top: 14px; border-radius: 16px; background: rgba(255,255,255,.12); border: 1px solid rgba(241,220,162,.45); padding: 12px 14px; font-size: 15px; line-height: 1.7; }
+    .sa-what b { color: #f1dca2; }
     .taro-dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin-top: 14px; text-align: left; font-size: 15.5px; line-height: 1.65; }
     .taro-dl dt { font-weight: 800; color: var(--sa); white-space: nowrap; }
     .taro-dl dd { margin: 0; color: #4a4038; }
@@ -148,7 +161,7 @@
       <div class="relative max-w-5xl mx-auto px-6 sm:px-10 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col md:flex-row items-center gap-6 md:gap-10">
         <div class="flex-1 text-center md:text-left">
           <div class="flex flex-wrap gap-2 justify-center md:justify-start mb-4">
-            <span class="bg-white/10 border border-white/25 text-[#f1dca2] text-sm font-bold px-4 py-1.5 rounded-full">🧩 1 月核心能力：社會覺察</span>
+            <span class="sa-plate"><img src="./public/xmas-bun-3.png" alt="" /><span><small>1 月帶路人・核心能力</small><b>社會覺察・芋頭包</b></span></span>
             <span id="pen-left" class="bg-[#6E46A8] text-white text-sm font-bold px-4 py-1.5 rounded-full shadow">🎁 測完領限量小禮物</span>
           </div>
           <p class="text-[#f1dca2] font-bold mb-1">奇美醫院・隱藏版神隊友圖鑑</p>
@@ -161,7 +174,7 @@
         </div>
         <div class="w-full md:w-80 shrink-0">
           <div id="taro-say" class="taro-say" role="status" aria-live="polite">嗨～我是芋頭包，1 月的社會覺察由我帶路 💜</div>
-          <div id="taro-roll" class="taro-roll" title="點我，芋頭包再滾一次！"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div>
+          <div class="taro-halo"><div id="taro-roll" class="taro-roll" title="點我，芋頭包再滾一次！"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-48 sm:w-60 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div></div>
           <p class="text-center"><span class="taro-tag">1 月帶路人・社會覺察・芋頭包</span></p>
           <div class="grid grid-cols-2 gap-2 mt-4" id="mini-types"></div>
         </div>
@@ -170,14 +183,15 @@
 
     <!-- ==================== 認識芋頭包 ==================== -->
     <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="taro-title">
-      <div class="paper p-5 sm:p-7">
+      <div class="paper taro-box p-5 sm:p-7">
         <div class="taro-card">
           <div class="text-center">
-            <img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包" class="w-32 sm:w-40 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" />
-            <p class="text-sm font-bold text-[#6E46A8] mt-1">社會覺察・芋頭包</p>
+            <div class="taro-halo"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包" class="relative w-40 sm:w-48 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div>
+            <p class="text-base font-black text-[#f1dca2] mt-2 tracking-wider">社會覺察・芋頭包</p>
+            <p class="text-xs text-white/75">Social Awareness</p>
           </div>
           <div>
-            <h2 id="taro-title" class="serif text-2xl sm:text-3xl font-bold text-[#4a2a80] mb-3">認識芋頭包 💜</h2>
+            <h2 id="taro-title" class="serif text-3xl sm:text-4xl font-black text-[#f1dca2] mb-3">認識芋頭包 💜</h2>
             <div class="taro-quote"><p>大家好，我是芋頭包 💜</p><p>別看我外表樸樸素素，切開來，可是藏著滿滿的紫色驚喜！</p><p>其實，在醫院裡也有好多這樣的神隊友。</p><p>有人總是在最忙的時候默默補位，有人總能在混亂中把事情理清，有人接住了別人的情緒，也有人總有辦法讓大家會心一笑。</p><p>這些看似平凡的小舉動，其實都是團隊裡不可或缺的溫暖力量。</p><p>1 月，就由我接下奶皇包的接力棒，陪你花 60 秒，看看自己在同事眼中，是哪一種隱藏版神隊友！💜</p></div>
             <dl class="taro-dl">
               <dt>代表能力</dt><dd>社會覺察 Social Awareness</dd>
@@ -185,6 +199,7 @@
               <dt>隨身寶物</dt><dd>一顆紫色愛心，提醒自己：用心去看、去感受，就能看見同事沒說出口的辛苦，也看見每個人在團隊裡不一樣的價值。</dd>
               <dt>1 月任務</dt><dd>擔任《隱藏版神隊友圖鑑》主持人，陪大家看見自己，也看見身邊的神隊友。</dd>
             </dl>
+            <div class="sa-what"><b>💡 什麼是社會覺察？</b><br>有能力理解、同理別人，能夠尊重不同的背景和文化，並知道一般社會規範，認識家庭、學校和社區能提供的資源和支持。</div>
           </div>
         </div>
       </div>
@@ -267,7 +282,7 @@
       <video id="video" playsinline autoplay muted class="mirror"></video>
       <div class="ov-top"><div id="ov-kicker" style="font-size:clamp(12px,3.2vw,16px);color:#f1dca2">我在同事眼裡是</div><div id="ov-name" style="font-size:clamp(20px,6vw,32px);line-height:1.2"></div></div>
       <div class="sticker" id="sticker" style="left:58%;top:42%"><img id="st-img" src="./public/xmas-bun-3.png" alt="" /><span id="st-emo"></span></div>
-      <div class="ov-bottom"><span>奇美醫院 SEL 學習小棧</span><span>你是哪一種神隊友？</span></div>
+      <div class="ov-bottom"><span style="color:#5b3790">💜 社會覺察・芋頭包</span><span>你是哪一種神隊友？</span></div>
       <div class="flash" id="flash"></div>
     </div>
     <p class="cam-hint">👆 拖曳包子到你喜歡的位置・照片不會上傳</p>
@@ -477,8 +492,11 @@
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = 'rgba(255,255,255,.12)'; for (var i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc((i * 197) % W, (i * 311) % 520, 3 + (i % 4) * 2, 0, 7); ctx.fill(); }
         ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '700 36px ' + F; ctx.fillText('奇美醫院・隱藏版神隊友圖鑑', W / 2, 90);
-        if (bun) { var bw = 300, bh = bw * bun.height / bun.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; ctx.drawImage(bun, W / 2 - bw / 2 - 40, 120, bw, bh); ctx.restore(); }
-        ctx.font = '160px ' + F; ctx.fillText(T.emo, W / 2 + 190, 420);
+        if (bun) { var bw = 300, bh = bw * bun.height / bun.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; ctx.drawImage(bun, W / 2 - bw / 2 - 80, 120, bw, bh); ctx.restore(); }
+        ctx.font = '160px ' + F; ctx.fillText(T.emo, W / 2 + 215, 400);
+        rr(ctx, W / 2 + 65, 440, 300, 64, 32); ctx.fillStyle = '#5b3790'; ctx.fill();
+        ctx.fillStyle = '#f1dca2'; ctx.font = '900 32px ' + F; ctx.fillText('社會覺察・芋頭包', W / 2 + 215, 484);
+        ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = '700 26px ' + F; ctx.fillText('陪你看見彼此的好', W / 2 + 215, 535);
         rr(ctx, 60, 560, W - 120, 730, 40); ctx.fillStyle = '#fffdf8'; ctx.fill();
         ctx.fillStyle = T.ink; ctx.font = '700 34px ' + F; ctx.fillText('我在同事眼裡是', W / 2, 640);
         ctx.font = '900 76px ' + FS; ctx.fillStyle = T.c2; ctx.fillText('【' + T.name + '】', W / 2, 730);
@@ -574,7 +592,7 @@
         if (bun) { var bw = st.offsetWidth * k, bh = bw * bun.height / bun.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 20; ctx.drawImage(bun, st.offsetLeft * k, st.offsetTop * k, bw, bh); ctx.restore();
           ctx.font = Math.round(bw * .32) + 'px ' + F; ctx.fillText(T.emo, st.offsetLeft * k + bw * .8, st.offsetTop * k + bh * .42); }
         ctx.fillStyle = 'rgba(255,253,248,.95)'; ctx.fillRect(0, H - 96, W, 96);
-        ctx.fillStyle = '#3b2f25'; ctx.font = '800 36px ' + F; ctx.textAlign = 'left'; ctx.fillText('奇美醫院 SEL 學習小棧', 44, H - 36);
+        ctx.fillStyle = '#5b3790'; ctx.font = '900 36px ' + F; ctx.textAlign = 'left'; ctx.fillText('💜 社會覺察・芋頭包', 44, H - 36);
         ctx.textAlign = 'right'; ctx.fillStyle = T.c2; ctx.fillText('你是哪一種神隊友？', W - 44, H - 36);
         return cv.toDataURL('image/png');
       });
