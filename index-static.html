@@ -2481,6 +2481,7 @@
       var hideCss = document.createElement('style');
       hideCss.textContent = '#xt-modal,#xt-snowfx,#xt-frost,#xt-snowman,#xt-snowman-say,#xt-fx-toggle,#xt-celebrate{display:none!important}'
         + 'html.xt-wand,html.xt-wand *{cursor:revert!important}'
+        + '.jan-hero{width:114%!important;max-width:none;margin-left:-7%}@media(min-width:1024px){.jan-hero{width:112%!important;margin-left:-4%}}'
         + '.xt-mq-cta b{color:#5b2a9a!important;font-weight:900;font-size:1.2em;margin:0 2px}'
         + '.xt-marquee{background:linear-gradient(90deg,#3e2470 0%,#6E46A8 50%,#3e2470 100%)!important;box-shadow:inset 0 3px 0 #3e2470,inset 0 4px 0 rgba(241,220,162,.45),inset 0 -3px 0 #3e2470,inset 0 -4px 0 rgba(241,220,162,.45),0 10px 24px -10px rgba(62,36,112,.6)!important}';
       document.head.appendChild(hideCss);
@@ -2499,7 +2500,8 @@
         mascot.src = './public/sel-mascots-jan.webp';
         mascot.alt = 'SEL 五大能力包子，中間披著紫色披風的是 1 月主角「社會覺察」芋頭包，旁邊是自我覺察、自我管理、人際技巧、負責任的決策';
         mascot.style.filter = 'none';
-        var fade = 'radial-gradient(ellipse 72% 70% at 50% 52%, #000 62%, transparent 100%)';
+        mascot.classList.add('jan-hero');   // 放大主圖（樣式寫在上面的 hideCss）
+        var fade = 'radial-gradient(ellipse 80% 78% at 50% 52%, #000 72%, transparent 100%)';
         mascot.style.webkitMaskImage = fade; mascot.style.maskImage = fade;
         mascot.onerror = function () { this.onerror = null; this.style.webkitMaskImage = this.style.maskImage = 'none'; this.src = './public/sel-mascots-cutout.png'; };
       }
