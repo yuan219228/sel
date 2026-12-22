@@ -135,7 +135,6 @@
     .sticker { position: absolute; width: 34%; cursor: grab; touch-action: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
     .sticker:active { cursor: grabbing; }
     .sticker img { width: 100%; display: block; pointer-events: none; }
-    .sticker span { position: absolute; right: -6%; top: 30%; font-size: 2.2em; pointer-events: none; }
     .cam-tools { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
     .shutter { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; background: #f1dca2; box-shadow: 0 0 0 4px rgba(255,255,255,.25); }
     .shutter:active { transform: scale(.94); }
@@ -319,7 +318,7 @@
     <div class="stage" id="stage">
       <video id="video" playsinline autoplay muted class="mirror"></video>
       <div class="ov-top"><div id="ov-kicker" style="font-size:clamp(12px,3.2vw,16px);color:#f1dca2">我在同事眼裡是</div><div id="ov-name" style="font-size:clamp(20px,6vw,32px);line-height:1.2"></div></div>
-      <div class="sticker" id="sticker" style="left:58%;top:42%"><img id="st-img" src="./public/xmas-bun-3.png" alt="" /><span id="st-emo"></span></div>
+      <div class="sticker" id="sticker" style="left:58%;top:42%"><img id="st-img" src="./public/xmas-bun-3.png" alt="" /></div>
       <div class="ov-bottom"><span style="color:#5b3790">💜 社會覺察・芋頭包</span><span>你是哪一種神隊友？</span></div>
       <div class="flash" id="flash"></div>
     </div>
@@ -582,7 +581,7 @@
     var stream = null, facing = 'user', stScale = 1;
     function openCam() {
       var T = TYPES[type];
-      $('ov-name').textContent = '【' + T.name + '】'; $('st-emo').textContent = T.emo;
+      $('ov-name').textContent = '【' + T.name + '】';
       track('cam_open');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('file-cam').click(); return; }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1600 } }, audio: false }).then(function (s) {
@@ -627,8 +626,7 @@
       ctx.fillStyle = '#fff'; ctx.font = '900 72px ' + FS; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 16; ctx.fillText('【' + T.name + '】', 40, 170); ctx.shadowBlur = 0;
       return loadImg('./public/xmas-bun-3.png').then(function (bun) {
         var st = $('sticker'), k = W / stage.clientWidth;
-        if (bun) { var bw = st.offsetWidth * k, bh = bw * bun.height / bun.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 20; ctx.drawImage(bun, st.offsetLeft * k, st.offsetTop * k, bw, bh); ctx.restore();
-          ctx.font = Math.round(bw * .32) + 'px ' + F; ctx.fillText(T.emo, st.offsetLeft * k + bw * .8, st.offsetTop * k + bh * .42); }
+        if (bun) { var bw = st.offsetWidth * k, bh = bw * bun.height / bun.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 20; ctx.drawImage(bun, st.offsetLeft * k, st.offsetTop * k, bw, bh); ctx.restore(); }
         ctx.fillStyle = 'rgba(255,253,248,.95)'; ctx.fillRect(0, H - 96, W, 96);
         ctx.fillStyle = '#5b3790'; ctx.font = '900 36px ' + F; ctx.textAlign = 'left'; ctx.fillText('💜 社會覺察・芋頭包', 44, H - 36);
         ctx.textAlign = 'right'; ctx.fillStyle = T.c2; ctx.fillText('你是哪一種神隊友？', W - 44, H - 36);
