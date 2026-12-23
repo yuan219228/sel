@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>紅豆包的三個紅包</title>
-<meta name="claude:search" content="奇美醫院 SEL 學習小棧 2 月活動頁，主題是自我覺察。紅豆包發出三個紅包，帶同仁認識自己的感受、需要和長處，點選答案後合成一張給自己的紅包圖卡。大紅配金的新年風格，也可以叫紅包小測驗或春節互動網頁。">
+<meta name="claude:search" content="奇美醫院 SEL 學習小棧 2 月活動頁，主題是自我覺察。紅豆包發出三個紅包，帶同仁認識自己的感受、需要和長處，點選答案後合成一張給自己的紅包圖卡，有六款樣式可換。大紅配金的新年風格，也可以叫紅包小測驗或春節互動網頁。">
 <meta name="description" content="2 月自我覺察：拆開三個紅包，看見自己的感受、需要和長處，最後包一包給自己。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +58,10 @@ header p{font-size:18px;max-width:27em;margin-top:16px;color:#fff3e2}
 #mine{background:var(--red);color:#fff}
 #mine .wrap{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:clamp(24px,5vw,64px);align-items:center}
 #card{width:100%;border-radius:18px;display:block;box-shadow:0 18px 40px rgb(60 0 0/.4)}
+#sty{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px;max-width:560px}
+#sty button{display:block;padding:0;min-height:0;background:none;color:#fff;font-size:15px;font-weight:500;line-height:1.4}
+#sty i{display:block;aspect-ratio:4/5;border-radius:10px;border:2px solid rgb(255 255 255/.45);margin-bottom:6px}
+#sty [aria-pressed=true]{font-weight:900}#sty [aria-pressed=true] i{border-color:#fff;box-shadow:0 0 0 3px #5e0c0c,0 0 0 6px #fff}
 #blank{border:3px dashed var(--gold);border-radius:18px;min-height:260px;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px;color:#ffe9cf}
 #blank strong{font:900 72px/1.1 "Noto Serif TC",serif;color:var(--gold)}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
@@ -102,6 +106,7 @@ dialog::backdrop{background:rgb(50 0 0/.72)}
 @media(max-width:760px){
  header .wrap,#mine .wrap,#bun .wrap{grid-template-columns:1fr}
  .txt{padding-bottom:0}.pic{width:min(82%,330px)}
+ #sty{grid-template-columns:repeat(3,1fr);gap:14px}#sty i{aspect-ratio:3/2}
  #envs{grid-template-columns:1fr 1fr}
  .env:first-child{grid-column:1/-1;width:62%;margin:auto}
  #bun img{width:180px}dl{grid-template-columns:1fr}
@@ -153,9 +158,11 @@ dialog::backdrop{background:rgb(50 0 0/.72)}
  <div><div id="blank"><strong id="left">3</strong><span>還有這麼多包沒拆<br>拆完，你的紅包會出現在這裡</span></div><img id="card" alt="" hidden></div>
  <div>
   <h2 id="mt">包給自己的那一包</h2>
-  <p id="mp">過年我們忙著包給長輩、包給孩子，常常漏了一個人。三包拆完，你選的答案會變成一張圖卡，提醒自己這一年要怎麼對待自己。</p>
+  <p id="mp">過年我們忙著包給長輩、包給孩子，常常漏了一個人。三包拆完，你選的答案會變成一張圖卡，還會隨機抽到一款紅包樣式，提醒自己這一年要怎麼對待自己。</p>
   <div id="done" hidden>
-   <p>長按圖片（電腦按右鍵）就能存下來。想分享的話，也可以複製文字，問問同事他的紅包裡裝了什麼。</p>
+   <p id="got"></p>
+   <div id="sty" role="group" aria-label="選擇紅包樣式"></div>
+   <p style="margin-top:20px">長按圖片（電腦按右鍵）就能存下來。想分享的話，也可以複製文字，問問同事他的紅包裡裝了什麼。</p>
    <div class="acts"><button class="gold" id="copy" type="button">複製文字</button><button class="line" id="reset" type="button">清除並重新拆</button></div>
    <p id="msg" role="status"></p>
   </div>
@@ -240,7 +247,7 @@ function draw(){
  $('left').textContent=N-n;
  $('blank').hidden=$('mp').hidden=n===N;$('card').hidden=$('done').hidden=n<N;
  $('mt').textContent=n===N?'這一包，是你給自己的':'包給自己的那一包';
- if(n===N)makeCard();
+ if(n===N){if(!STYLES[S.st]){S.st=Math.floor(Math.random()*STYLES.length);save()}drawSty();makeCard()}
 }
 $('envs').onclick=e=>{const b=e.target.closest('.env');if(b)openPack(+b.dataset.i)};
 
@@ -279,21 +286,45 @@ async function makeCard(){const id=++job,L=lines(),all='今年這一包先包給
  let u;try{u=paint(L,true)}catch(e){u=paint(L,false)}
  $('card').src=u;$('card').alt='今年這一包，先包給自己。'+PACKS.map((p,i)=>p.name+'：'+L[i]).join('；');
 }
-function paint(L,pic){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+/* 紅包樣式：f＝封口形狀 deco＝圖案。要加新樣式，在 STYLES 多加一筆就好 */
+const circ=(x,a,b,q,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,q,0,7);x.fill()};
+const coin=(x,a,b,q)=>{circ(x,a,b,q,'#b87b12');circ(x,a,b,q*.88,'#f6cf7a');x.fillStyle='#b87b12';x.fillRect(a-q*.27,b-q*.27,q*.54,q*.54)};
+const flower=(x,a,b,q,c)=>{for(let k=0;k<5;k++){const t=k*Math.PI*.4-1.57;circ(x,a+Math.cos(t)*q*.6,b+Math.sin(t)*q*.6,q*.5,c)}circ(x,a,b,q*.24,'#f3b62f')};
+const burst=(x,a,b,q,c)=>{x.strokeStyle=c;x.lineWidth=5;x.lineCap='round';for(let k=0;k<14;k++){const t=k*Math.PI/7,u=k%2?.72:1;x.beginPath();x.moveTo(a+Math.cos(t)*q*.3,b+Math.sin(t)*q*.3);x.lineTo(a+Math.cos(t)*q*u,b+Math.sin(t)*q*u);x.stroke();circ(x,a+Math.cos(t)*q*(u+.13),b+Math.sin(t)*q*(u+.13),5,c)}};
+const orange=(x,a,b,q)=>{circ(x,a,b,q,'#f58a1f');circ(x,a-q*.35,b-q*.35,q*.2,'#ffc074');x.fillStyle='#3f7d2c';x.beginPath();x.ellipse(a+q*.38,b-q*1.02,q*.42,q*.19,-.4,0,7);x.fill();x.fillRect(a-4,b-q*1.12,8,q*.2)};
+const goat=(x,a,b)=>{x.fillStyle='#5b4037';for(const k of[-52,-22,22,52])x.fillRect(a+k-9,b+40,18,48);
+ for(const[u,v,q]of[[-62,0,40],[-30,-34,44],[20,-38,44],[60,-6,42],[-34,30,42],[20,32,44],[0,0,56]])circ(x,a+u,b+v,q,'#fff');
+ x.strokeStyle='#e0a23b';x.lineWidth=13;x.lineCap='round';x.beginPath();x.arc(a-116,b-62,20,1.2,5.4);x.stroke();x.beginPath();x.arc(a-44,b-68,20,4,8.2);x.stroke();
+ x.fillStyle='#f3d3b8';x.beginPath();x.ellipse(a-80,b-26,35,43,0,0,7);x.fill();circ(x,a-80,b-64,22,'#fff');circ(x,a-100,b-60,15,'#fff');circ(x,a-60,b-60,15,'#fff');
+ circ(x,a-93,b-28,5,'#3b1a14');circ(x,a-67,b-28,5,'#3b1a14');circ(x,a-102,b-12,8,'#f2a08e');circ(x,a-58,b-12,8,'#f2a08e');x.strokeStyle='#3b1a14';x.lineWidth=4;x.beginPath();x.arc(a-80,b-14,9,.3,2.8);x.stroke()};
+const STYLES=[
+ {n:'經典紅',bg:'#c9291f',flap:'#a81c16',line:'#f6cf7a',head:'#fff1dc',name:'#f6cf7a',txt:'#fff',sub:'#ffdfc4',seal:'#f6cf7a',ink:'#8d1512',f:'curve',deco:x=>{coin(x,850,1256,44);coin(x,944,1226,60);coin(x,1012,1290,34)}},
+ {n:'鎏金',bg:'#f3c969',flap:'#e2ab3c',line:'#9c1f16',head:'#7c120d',name:'#9c1f16',txt:'#4a0f0a',sub:'#6b2a14',seal:'#b3241a',ink:'#ffe7b0',f:'vee',back:x=>{x.strokeStyle='#ecbb52';x.lineWidth=4;for(let r=0;r<16;r++)for(let c=-1;c<8;c++)for(const q of[80,54,28]){x.beginPath();x.arc(c*160+(r%2)*80,480+r*62,q,Math.PI,0);x.stroke()}}},
+ {n:'桃花',bg:'#ffdfe0',flap:'#f08d97',line:'#fff',head:'#6d1024',name:'#b3203f',txt:'#5a1022',sub:'#7d3144',seal:'#c92f4d',ink:'#fff',f:'scallop',deco:x=>{x.strokeStyle='#7a4a3c';x.lineWidth=10;x.lineCap='round';x.beginPath();x.moveTo(1080,1330);x.quadraticCurveTo(930,1290,800,1216);x.moveTo(960,1290);x.quadraticCurveTo(990,1220,1040,1190);x.stroke();flower(x,810,1226,38,'#e8546c');flower(x,900,1272,46,'#f27f90');flower(x,1026,1206,40,'#e8546c');flower(x,1004,1308,34,'#fff');flower(x,60,470,34,'#f27f90');flower(x,680,64,30,'#ffd3d6')}},
+ {n:'煙火夜',bg:'#3b1248',flap:'#571b62',line:'#ff9f7a',head:'#fff',name:'#ffb59a',txt:'#fff',sub:'#e6cdef',seal:'#ffd36b',ink:'#3b1248',f:'curve',deco:x=>{burst(x,650,130,84,'#ffd36b');burst(x,560,316,46,'#ff8fa8');burst(x,860,1246,62,'#ff9f7a');burst(x,996,1226,48,'#ffd36b');for(const[a,b]of[[60,440],[1030,500],[470,480],[40,720],[1040,760],[44,960],[1046,1000],[760,1200]])circ(x,a,b,5,'#ffe9b8')}},
+ {n:'大橘大利',bg:'#fff0cf',flap:'#f79a35',line:'#fff',head:'#5c2100',name:'#a84a00',txt:'#4a2108',sub:'#74421c',seal:'#e2711a',ink:'#fff',f:'scallop',deco:x=>{orange(x,838,1262,48);orange(x,1006,1258,52);orange(x,922,1236,60)}},
+ {n:'羊年小羊',bg:'#1f7a78',flap:'#17605f',line:'#ffe3a3',head:'#fff',name:'#ffe3a3',txt:'#fff',sub:'#d5efe9',seal:'#ffe3a3',ink:'#17605f',f:'vee',deco:x=>{x.fillStyle='#2f9488';x.beginPath();x.ellipse(960,1372,330,86,0,0,7);x.fill();goat(x,950,1222)}}];
+function flapPath(x,f){x.beginPath();x.moveTo(0,300);
+ if(f==='vee')x.lineTo(540,440),x.lineTo(1080,300);
+ else if(f==='scallop')for(let k=0;k<6;k++)x.arc(90+k*180,310,90,Math.PI,0,true);
+ else x.quadraticCurveTo(540,520,1080,300)}
+function paint(L,pic){const W=1080,H=1350,T=STYLES[S.st]||STYLES[0],cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const se=s=>`900 ${s}px "Noto Serif TC",serif`,sa=(s,w=700)=>`${w} ${s}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;
- x.fillStyle='#c9291f';x.fillRect(0,0,W,H);
- x.fillStyle='#a81c16';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,300);x.quadraticCurveTo(W/2,520,0,300);x.fill();
- x.strokeStyle='#f6cf7a';x.lineWidth=8;x.beginPath();x.moveTo(0,300);x.quadraticCurveTo(W/2,520,W,300);x.stroke();
- x.fillStyle='#fff1dc';x.font=se(76);x.fillText('今年這一包，',72,150);x.fillText('先包給自己',72,252);
+ x.fillStyle=T.bg;x.fillRect(0,0,W,H);T.back?.(x);
+ flapPath(x,T.f);x.lineTo(W,0);x.lineTo(0,0);x.fillStyle=T.flap;x.fill();
+ flapPath(x,T.f);x.strokeStyle=T.line;x.lineWidth=8;x.stroke();T.deco?.(x);
+ x.fillStyle=T.head;x.font=se(76);x.fillText('今年這一包，',72,150);x.fillText('先包給自己',72,252);
  if(pic&&bun.naturalWidth)x.drawImage(bun,760,34,252,401);
  L.forEach((t,i)=>{const p=PACKS[i],y=590+i*240;
-  x.fillStyle='#f6cf7a';x.beginPath();x.arc(142,y,70,0,7);x.fill();
-  x.fillStyle='#8d1512';x.font=se(78);x.textAlign='center';x.fillText(p.ch,142,y+28);x.textAlign='left';
-  x.fillStyle='#f6cf7a';x.font=sa(34);x.fillText(p.name,248,y-42);
-  let s=48;x.fillStyle='#fff';do x.font=sa(s--);while(x.measureText(t).width>W-248-64&&s>24);x.fillText(t,248,y+20);
-  x.fillStyle='#ffdfc4';x.font=sa(32,500);x.fillText('小練習：'+p.s,248,y+76)});
- x.fillStyle='#ffdfc4';x.font=sa(28,500);x.fillText('奇美醫院 SEL 學習小棧　2027 年 2 月 自我覺察',72,H-52);
+  circ(x,142,y,70,T.seal);x.fillStyle=T.ink;x.font=se(78);x.textAlign='center';x.fillText(p.ch,142,y+28);x.textAlign='left';
+  x.fillStyle=T.name;x.font=sa(34);x.fillText(p.name,248,y-42);
+  let s=48;x.fillStyle=T.txt;do x.font=sa(s--);while(x.measureText(t).width>W-248-64&&s>24);x.fillText(t,248,y+20);
+  x.fillStyle=T.sub;x.font=sa(32,500);x.fillText('小練習：'+p.s,248,y+76)});
+ x.fillStyle=T.sub;x.font=sa(28,500);x.fillText('奇美醫院 SEL 學習小棧　2027 年 2 月 自我覺察',72,H-52);
  return cv.toDataURL('image/png')}
+function drawSty(){$('got').textContent='你抽到的是「'+STYLES[S.st].n+'」紅包。想換一款，點下面的樣式就可以。';
+ $('sty').innerHTML=STYLES.map((t,i)=>`<button type="button" id="s${i}" data-s="${i}" aria-pressed="${S.st===i}"><i style="background:radial-gradient(circle at 50% 66%,${t.seal} 17%,transparent 18%),linear-gradient(${t.flap} 34%,${t.line} 34% 38%,${t.bg} 38%)"></i>${t.n}</button>`).join('')}
+$('sty').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.st=+b.dataset.s;save();drawSty();$('got').textContent='現在是「'+STYLES[S.st].n+'」紅包。';$(b.id).focus({preventScroll:true});makeCard()};
 
 $('copy').onclick=async()=>{const t='今年這一包，先包給自己\n'+lines().map((l,i)=>PACKS[i].name+'：'+l).join('\n')+'\n（奇美醫院 SEL 學習小棧）';
  try{await navigator.clipboard.writeText(t);$('msg').textContent='已複製，可以貼給同事了'}catch(e){$('msg').textContent='這個瀏覽器不能複製，請直接儲存圖片'}};
