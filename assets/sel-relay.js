@@ -16,8 +16,8 @@ window.SEL_RELAY = {
       title: '隱藏版神隊友圖鑑', url: 'buddy-quiz.html',
       teaser: '60 秒測出你在同事眼裡是哪一種神隊友，還能跟包子合照。' },
     { id: '2027-02', month: '2 月',  core: '自我覺察',   color: '#D9452F', bun: './public/xmas-bun-1.png', status: 'soon',
-      title: '敬請期待', url: '',   // 活動名稱還沒公布
-      teaser: '' },
+      title: '紅豆包的五個紅包', url: 'red-envelope.html',
+      teaser: '拆開五個紅包，練習 SEL 五大核心，最後包一包給自己。' },
     { id: '2027-03', month: '3 月',  core: '自我管理',   color: '#2A86A8', bun: './public/xmas-bun-2.png', status: 'soon',
       title: '敬請期待', url: '',
       teaser: '' },

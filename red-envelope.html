@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紅豆包的五個紅包</title>
+<meta name="claude:search" content="奇美醫院 SEL 學習小棧 2 月活動頁，主題是自我覺察。紅豆包發出五個紅包，每包對應一個 SEL 核心能力，同仁點開、選答案、拿到小練習，最後合成一張給自己的紅包圖卡。大紅配金的新年風格，也可以叫紅包小測驗或春節互動網頁。">
+<meta name="description" content="2 月自我覺察：拆開五個紅包，練習 SEL 五大核心，最後包一包給自己。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* 固定新年紅色調，深淺色模式都一樣 */
+:root{color-scheme:light;--red:#c9291f;--deep:#8d1512;--dark:#5e0c0c;--gold:#f6cf7a;--pale:#fff1dc;--ink:#3b1a14;--mute:#7a4a3c;--paper:#fff8f0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","PMingLiU",serif;font-weight:900;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,52px);line-height:1.15}
+h2{font-size:clamp(28px,4vw,40px)}
+p{margin:0;text-wrap:pretty}h2+p{margin-top:12px}
+img{max-width:100%}
+.band{padding:clamp(40px,6vw,76px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:auto}
+button,.btn{font:inherit;font-weight:700;border:0;cursor:pointer;min-height:48px;padding:10px 26px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.gold{background:var(--gold);color:var(--dark)}.gold:hover{background:#ffdf98}
+.line{background:none;color:inherit;border:2px solid currentColor}
+:focus-visible{outline:3px solid #1b6fd0;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+
+nav{background:#fff;padding:10px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav img{height:42px;display:block}
+nav a{color:var(--ink);font-weight:500;text-decoration:none;display:flex;align-items:center;gap:12px;min-height:44px}
+
+header{background:var(--red);color:#fff;position:relative;overflow:hidden;padding:clamp(28px,4vw,48px) max(5vw,16px) 0}
+header .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:center;position:relative}
+header p{font-size:18px;max-width:27em;margin-top:16px;color:#fff3e2}
+.txt{padding-bottom:clamp(28px,4vw,48px)}
+.txt .btn{margin-top:26px;font-size:19px}
+.rays{overflow:visible;position:absolute;right:-12%;top:-30%;width:80%;aspect-ratio:1}
+.pic{position:relative;width:min(100%,430px);margin:auto;aspect-ratio:430/500;overflow:hidden}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic img{position:absolute;left:23%;width:54%;top:2%;animation:pop .8s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pop{from{transform:translateY(45%)}}
+
+#play{background:var(--deep);color:#fff}
+.head{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:end;margin-bottom:32px}
+.head p{color:#ffdfc4;max-width:34em}
+#cnt{font-weight:700;color:var(--gold);font-size:20px}
+#envs{display:grid;grid-template-columns:1.35fr repeat(4,1fr);gap:clamp(12px,2vw,24px);align-items:end}
+.env{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;display:block;border-radius:14px;transition:transform .2s}
+.env:hover{transform:translateY(-6px)}
+.env:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.env svg{width:100%;height:auto;display:block}
+.env b{display:block;font-size:18px;margin-top:10px;line-height:1.35}
+.env span{display:block;font-size:15px;color:#ffdfc4;line-height:1.5}
+
+#mine{background:var(--red);color:#fff}
+#mine .wrap{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+#card{width:100%;border-radius:18px;display:block;box-shadow:0 18px 40px rgb(60 0 0/.4)}
+#blank{border:3px dashed var(--gold);border-radius:18px;min-height:260px;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px;color:#ffe9cf}
+#blank strong{font:900 72px/1.1 "Noto Serif TC",serif;color:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+#mine #done{margin-top:12px}
+#msg{min-height:1.7em;color:var(--gold);font-weight:700}
+[hidden]{display:none!important}
+
+#bun{background:var(--paper)}
+#bun .wrap{display:grid;grid-template-columns:260px 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+#bun img{width:230px;display:block;margin:auto}
+#bun p{margin-top:14px;max-width:36em}
+#bun .q{font-size:20px;font-weight:500;line-height:1.75}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;margin:26px 0 0}
+dt{font-weight:900;color:var(--red)}dd{margin:0}
+
+#map{background:#ffe3cf}
+#map h2+p{margin:8px 0 28px}
+#relay{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;list-style:none;margin:0;padding:0}
+#relay li{text-align:center;padding:16px 8px;border-radius:16px;line-height:1.45}
+#relay img{height:120px;display:block;margin:0 auto 10px}
+#relay b{display:block;font-size:18px}
+#relay small{font-size:15px;color:var(--mute);display:block}
+#relay a{color:inherit;display:block}
+#relay .now{background:var(--red);color:#fff}#relay .now small{color:#ffe9cf}
+#relay .next img{opacity:.55}
+
+footer{background:var(--dark);color:#ffdfc4;padding:28px max(5vw,16px);font-size:15px}
+footer p+p{margin-top:8px}footer a{color:var(--gold)}
+
+dialog{border:0;padding:0;border-radius:20px;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgb(50 0 0/.72)}
+.dt{color:#fff;padding:18px 22px;display:flex;gap:16px;align-items:center}
+.dt i{font:900 34px/64px "Noto Serif TC",serif;width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--dark);text-align:center;flex:none}
+.dt h3{font-size:24px}.dt p{font-size:15px;line-height:1.5}
+.dt button{margin-left:auto;flex:none;background:rgb(0 0 0/.25);color:#fff;padding:8px 16px;min-height:44px;font-size:15px}
+.db{padding:22px}
+.db h4{font-size:20px;line-height:1.5;margin:14px 0}
+.rite{color:var(--mute);font-size:16px}
+.opts{display:grid;gap:10px}
+.opts button{justify-content:flex-start;text-align:left;font-weight:500;background:#fff;color:var(--ink);border:2px solid #efcdb6;padding:10px 16px;line-height:1.5}
+.opts button:hover{border-color:var(--c)}
+.opts button[aria-pressed=true]{border-color:var(--c);background:var(--c);color:#fff;font-weight:700}
+.fb{margin-top:18px;padding:16px 18px;border-radius:14px;background:#ffe3cf}
+.fb p+p{margin-top:8px}
+.db .gold{margin-top:16px;width:100%}
+.pot{display:grid;grid-template-columns:6.5em 1fr auto;gap:10px;align-items:center;padding:6px 0}
+.pot .coins{display:flex;gap:3px;flex-wrap:wrap}
+.pot .coins i{width:17px;height:17px;border-radius:50%;background:#efb63f;border:2px solid #b87b12}
+.pot div:last-child{display:flex;gap:6px}
+.pot button{width:44px;min-height:44px;padding:0;background:#fff;border:2px solid #efcdb6;font-size:22px;color:var(--ink)}
+.pot button:disabled{opacity:.35;cursor:default}
+
+@media(max-width:760px){
+ header .wrap,#mine .wrap,#bun .wrap{grid-template-columns:1fr}
+ .txt{padding-bottom:0}.pic{width:min(82%,330px)}
+ #envs{grid-template-columns:1fr 1fr}
+ .env:first-child{grid-column:1/-1;width:62%;margin:auto}
+ #relay{grid-template-columns:1fr}
+ #relay li{display:grid;padding:10px 14px;text-align:left}
+ #relay li>*{display:grid;grid-template-columns:64px 1fr;column-gap:14px;align-items:center}
+ #relay img{height:84px;grid-row:1/4;margin:0}
+ #bun img{width:180px}dl{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <a href="index-static.html"><img src="./public/chimei-logo.png" alt="奇美醫院"></a>
+ <a href="index-static.html">SEL 學習小棧首頁</a>
+</div></nav>
+
+<header>
+ <svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true"><g id="rays" fill="#d93a2c"></g></svg>
+ <div class="wrap">
+  <div class="txt">
+   <h1>今年第一包，<br>先包給自己</h1>
+   <p>2 月練習「自我覺察」。紅豆包準備了五個紅包，一包一個 SEL 核心能力。拆完五包，就會合成一張寫給你自己的紅包。</p>
+   <p>約 3 分鐘，用點的就好，不用打字。</p>
+   <a class="btn gold" href="#play">開始拆紅包</a>
+  </div>
+  <div class="pic">
+   <svg viewBox="0 0 430 500" aria-hidden="true">
+    <path d="M58 300 215 170 372 300z" fill="#7d100e"/><rect x="58" y="298" width="314" height="202" fill="#6b0d0c"/>
+   </svg>
+   <img src="./public/xmas-bun-1.png" alt="抱著紅色愛心的紅豆包，從紅包裡探出頭來">
+   <svg viewBox="0 0 430 500" aria-hidden="true">
+    <defs><linearGradient id="ge" x2="0" y2="1"><stop stop-color="#e8483a"/><stop offset="1" stop-color="#b81f18"/></linearGradient></defs>
+    <path d="M58 300Q215 420 372 300V500H58z" fill="url(#ge)"/>
+    <path d="M58 300Q215 420 372 300" fill="none" stroke="#f6cf7a" stroke-width="5"/>
+    <path d="M340 322 372 300V500H340z" fill="#8d1512" opacity=".3"/>
+    <circle cx="215" cy="428" r="46" fill="#f6cf7a"/><circle cx="215" cy="428" r="38" fill="none" stroke="#b87b12" stroke-width="2"/>
+    <text x="215" y="447" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="50" fill="#8d1512">覺</text>
+    <g fill="#f6cf7a" stroke="#b87b12" stroke-width="3"><circle cx="38" cy="180" r="19"/><circle cx="396" cy="120" r="23"/><circle cx="404" cy="246" r="14"/></g>
+    <g fill="#c9291f" stroke="#b87b12" stroke-width="2"><path d="M32 174h12v12H32zM389 113h14v14h-14zM400 242h8v8h-8z"/></g>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<main>
+<section id="play" class="band"><div class="wrap">
+ <div class="head"><div><h2>五個紅包，想先拆哪個都可以</h2><p>建議從最大的「覺」開始。先知道自己怎麼了，後面四包會更好拆。</p></div><p id="cnt" role="status"></p></div>
+ <div id="envs"></div>
+</div></section>
+
+<section id="mine" class="band"><div class="wrap">
+ <div><div id="blank"><strong id="left">5</strong><span>還有這麼多包沒拆<br>拆完，你的紅包會出現在這裡</span></div><img id="card" alt="" hidden></div>
+ <div>
+  <h2 id="mt">包給自己的那一包</h2>
+  <p id="mp">過年我們忙著包給長輩、包給孩子，常常漏了一個人。五包拆完，你選的答案會變成一張圖卡，提醒自己這一年要怎麼對待自己。</p>
+  <div id="done" hidden>
+   <p>長按圖片（電腦按右鍵）就能存下來。想分享的話，也可以複製文字，問問同事他的紅包裡裝了什麼。</p>
+   <div class="acts"><button class="gold" id="copy" type="button">複製文字</button><button class="line" id="reset" type="button">清除並重新拆</button></div>
+   <p id="msg" role="status"></p>
+  </div>
+ </div>
+</div></section>
+
+<section id="bun" class="band"><div class="wrap">
+ <img src="./public/xmas-bun-1.png" alt="抱著紅色愛心的紅豆包">
+ <div>
+  <h2>認識紅豆包</h2>
+  <p class="q">大家好，我是紅豆包。奶皇包陪你說了謝謝，芋頭包陪你看見隊友，2 月換我接棒。我的餡藏在最裡面，不切開，連我自己都會忘記它在那裡。你的心情也是嗎？</p>
+  <dl>
+   <div><dt>代表能力</dt><dd>自我覺察 Self-Awareness</dd></div>
+   <div><dt>隨身寶物</dt><dd>一顆紅色的心，隨時摸摸看它現在是什麼感覺</dd></div>
+   <div><dt>什麼是自我覺察</dt><dd>覺察自己的情緒、目標和價值觀，正確評估自身優缺點，並肯定自己的價值</dd></div>
+   <div><dt>2 月任務</dt><dd>發出五個紅包，陪你從覺察自己開始，把五大核心走過一遍</dd></div>
+  </dl>
+ </div>
+</div></section>
+
+<section id="map" class="band"><div class="wrap">
+ <h2>SEL 五寶接力地圖</h2><p>一個月練一種能力，從 12 月一路接到 4 月。</p>
+ <ol id="relay"></ol>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <p>你的答案只暫存在這個瀏覽器分頁，不會上傳，關掉分頁就清除。這是自我覺察練習，不是心理評估。</p>
+ <p>如果疲累或低落持續影響生活，請找信任的人聊聊，或撥打衛福部安心專線 <a href="tel:1925">1925</a>（24 小時、免付費）。</p>
+ <p>奇美醫院 SEL 學習小棧</p>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dh"></dialog>
+
+<script src="./assets/sel-relay.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ===== 內容都在這裡改 =====
+   rite＝紅包習俗怎麼連到這個核心；o＝[選項, 回饋, 印在圖卡上的句子]；do＝小練習 */
+const PACKS=[
+ {ch:'覺',core:'自我覺察',c:'#c9291f',tag:'摸一摸，裡面有什麼',
+  rite:'拿到紅包，大家都會先捏一捏厚度。自我覺察也是這樣：先摸摸看，自己心裡現在裝了什麼。',
+  q:'忙了一整年，你的身體通常最先用哪種方式說「我累了」？',
+  o:[['肩頸硬得像隔夜年糕','你的訊號在肌肉。肩膀悄悄抬高時，往往比你心裡承認「有壓力」還早。','肩頸變硬，就是我該停一下的時候'],
+     ['胃縮起來，沒胃口或一直想吃','你的訊號在肚子。下次餓或不餓都怪怪的，先問一句：我現在是餓，還是緊張？','胃在緊，就是我心裡在急'],
+     ['躺下了，腦袋還在交班','你的訊號在睡前。停不下來的腦袋，常常是白天沒有空檔整理的事在排隊。','腦袋停不下來，代表今天的我很努力了'],
+     ['講話變衝，耐心變薄','你的訊號在語氣。變兇不代表你脾氣差，可能只是電量見底了。','語氣變衝，就是我的電量快沒了']],
+  do:'今天下班前，替現在的心情取一個名字。「煩」可以再拆細一點：是委屈、著急，還是累？'},
+ {ch:'穩',core:'自我管理',c:'#1d6f8f',tag:'先收好，別急著拆',
+  rite:'長輩都教過：收到紅包，不要當場拆。那個「先等一下」，就是自我管理最基本的功夫。',
+  q:'快下班了，又被塞進一件急事，火氣上來。你想先用哪個「等一下」？',
+  o:[['慢慢吐一口長長的氣','吐氣比吸氣長一點，做三次就好。走去下一間病房的路上就能完成。','先吐一口長氣，再開口'],
+     ['喝一口水再回答','一口水的時間，剛好讓第一句氣話不要跑出來。','先喝一口水，再回答'],
+     ['在心裡說「我現在很火大」','把情緒說出來，它就從「我」變成「我正在經歷的事」，比較拿得住。','先說出我的情緒，再處理事情'],
+     ['跟對方說「給我兩分鐘」','替自己爭取時間是在負責，不是在推託。記得兩分鐘後真的回來。','我可以說：給我兩分鐘']],
+  do:'把你選的這一招綁在一個固定動作上，例如每次乾洗手時做一次，忙的時候才想得起來。'},
+ {ch:'懂',core:'社會覺察',c:'#6e46a8',tag:'看看誰還沒收到',
+  rite:'發紅包的人會環顧全場，看看有沒有漏掉誰。社會覺察就是這個環顧：誰的辛苦，還沒有人看見？',
+  q:'除夕夜的醫院裡，你最想先看見誰？',
+  o:[['留守值班的同事','別人圍爐時，他們在圍著病人轉。一句「今晚有你在，真好」就很夠了。','我看見了值班的人'],
+     ['第一次不能回家過年的新人','他可能笑著說沒關係。多問一句「有跟家裡通電話嗎？」，他會記得很久。','我看見了想家的新人'],
+     ['在病房過年的病人和家屬','對他們來說，這不是值班日，是一個沒辦法回家的年。','我看見了回不了家的人'],
+     ['清潔、傳送、備餐的夥伴','醫院能照常運作，靠的是很多不在病歷上的名字。','我看見了默默撐住醫院的人']],
+  do:'這週挑一個你平常只點頭的人，記住他的名字，下次叫出來。'},
+ {ch:'說',core:'人際技巧',c:'#a85f00',tag:'遞出去，配一句話',
+  rite:'紅包要雙手遞，還要配一句吉祥話。人際技巧就在這裡：心意有了，還要說得讓對方收得到。',
+  q:'挑一句，把「新年快樂」換成更貼近對方的話。',
+  o:[['「去年那次有你在，我安心很多」','具體的感謝最好收。能說出是哪一次，對方就知道你是真的記得。','謝謝你，那次有你在，我很安心'],
+     ['「今年有什麼我可以幫忙的？」','主動開口問，比叫對方「有事再找我」容易回答。','需要幫忙的話，我在'],
+     ['「上次我口氣不好，對不起」','過年是和好的好時機。先講自己那一部分，不加「可是」。','上次口氣不好，對不起'],
+     ['「我最近有點累，想請你幫個忙」','開口求助也是人際技巧。你給了對方一個靠近你的機會。','我累了，也可以請人幫忙']],
+  do:'今天就把這句話傳給一個人，加上他的名字和一件具體的事。'},
+ {ch:'選',core:'負責任的決策',c:'#54791c',tag:'這包，要怎麼花',
+  rite:'紅包錢就那麼多，存起來、花掉還是分給別人，都是選擇。力氣也一樣。',
+  q:'假設新的一年你有 10 枚力氣金幣，你要怎麼分？',pots:['工作','家人朋友','身體健康','自己喜歡的事'],
+  do:'找一件這個月可以「先不做」的事，把省下的力氣留給你剛剛放最少的那一格。先想想會影響到誰，再跟他說一聲。'}];
+
+const KEY='selRed2027';let S={a:{}};
+try{S=JSON.parse(sessionStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const isDone=i=>i===4?!!S.ok:S.a[i]!=null;
+const count=()=>PACKS.filter((_,i)=>isDone(i)).length;
+
+$('rays').innerHTML=Array.from({length:12},(_,i)=>`<path d="M0 0 -39 -300H39z" transform="rotate(${i*30})"/>`).join('');
+
+const envSvg=(p,open)=>`<svg viewBox="0 0 200 300" aria-hidden="true">
+${open?`<path d="M10 92 100 20 190 92z" fill="#5e0c0c"/><rect x="28" y="34" width="144" height="150" rx="6" fill="#fff8f0"/><text x="100" y="78" text-anchor="middle" font-size="22" font-weight="700" font-family="Noto Sans TC,sans-serif" fill="${p.c}">已拆開</text>`:''}
+<path d="M10 ${open?92:30}q0-10 10-10h160q10 0 10 10V282q0 10-10 10H20q-10 0-10-10z" fill="#dc3b2d"/>
+<path d="M172 ${open?82:20}h8q10 0 10 10V282q0 10-10 10h-8z" fill="#a31b15" opacity=".5"/>
+${open?`<path d="M10 90Q100 150 190 90" fill="none" stroke="#f6cf7a" stroke-width="4"/>`:`<path d="M10 30q0-10 10-10h160q10 0 10 10v28Q100 130 10 58z" fill="#c4281e"/><path d="M10 58Q100 130 190 58" fill="none" stroke="#f6cf7a" stroke-width="4"/>`}
+<path d="M26 270h148M26 278h148" stroke="#f6cf7a" stroke-width="2"/>
+<circle cx="100" cy="182" r="54" fill="#f6cf7a"/><circle cx="100" cy="182" r="46" fill="${p.c}"/>
+<text x="100" y="203" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="58" fill="#fff1dc">${p.ch}</text></svg>`;
+
+function draw(){
+ const n=count();
+ $('envs').innerHTML=PACKS.map((p,i)=>`<button class="env" type="button" data-i="${i}" aria-label="${p.core}紅包，${isDone(i)?'已拆開':'還沒拆'}">${envSvg(p,isDone(i))}<b>${p.core}</b><span>${p.tag}</span></button>`).join('');
+ $('cnt').textContent=n===5?'五包都拆完了':`已拆 ${n}／5 包`;
+ $('left').textContent=5-n;
+ $('blank').hidden=$('mp').hidden=n===5;$('card').hidden=$('done').hidden=n<5;
+ $('mt').textContent=n===5?'這一包，是你給自己的':'包給自己的那一包';
+ if(n===5)makeCard();
+}
+$('envs').onclick=e=>{const b=e.target.closest('.env');if(b)openPack(+b.dataset.i)};
+
+const dlg=$('dlg');let cur=0;
+function openPack(i){cur=i;renderPack();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function fb(p,t){const nx=PACKS.findIndex((_,i)=>!isDone(i));
+ return `<div class="fb" role="status"><p>${t}</p><p><b>帶走一個小練習：</b>${p.do}</p></div><button class="gold" type="button" data-next="${nx}">${nx<0?'看我給自己的紅包':'拆下一包：'+PACKS[nx].core}</button>`}
+function potText(v){const p=PACKS[4].pots,z=p.filter((_,i)=>!v[i]),m=Math.max(...v),t=p.filter((_,i)=>v[i]===m);
+ return `你把最多力氣給了「${t.join('」和「')}」。`+(z.length?`「${z.join('」和「')}」這次沒有分到。這也可以是好決定，只要確定是你選的，不是忘了。`:'每一格都有分到，這樣的安排你撐得住嗎？撐得住，就是好分法。')}
+function renderPack(){const i=cur,p=PACKS[i];let h;
+ if(p.pots){const v=S.a[4]||[0,0,0,0],r=10-sum(v);
+  h=p.pots.map((n,k)=>`<div class="pot"><b>${n}</b><div class="coins" role="img" aria-label="${v[k]} 枚">${'<i></i>'.repeat(v[k])}</div><div><button type="button" id="m${k}" data-p="${k}" data-d="-1" aria-label="${n}減一枚"${v[k]?'':' disabled'}>−</button><button type="button" id="a${k}" data-p="${k}" data-d="1" aria-label="${n}加一枚"${r?'':' disabled'}>＋</button></div></div>`).join('')
+  +(r?`<p class="rite" role="status">還有 ${r} 枚沒分</p>`:fb(p,potText(v)));
+ }else{h=`<div class="opts">${p.o.map((o,k)=>`<button type="button" id="o${k}" data-o="${k}" aria-pressed="${S.a[i]===k}">${o[0]}</button>`).join('')}</div>`+(S.a[i]!=null?fb(p,p.o[S.a[i]][1]):'')}
+ dlg.style.setProperty('--c',p.c);
+ dlg.innerHTML=`<div class="dt" style="background:${p.c}"><i>${p.ch}</i><div><h3 id="dh">${p.core}</h3><p>${p.tag}</p></div><button type="button" data-x>關閉</button></div><div class="db"><p class="rite">${p.rite}</p><h4>${p.q}</h4>${h}</div>`;
+}
+dlg.onclick=e=>{
+ if(e.target===dlg||e.target.closest('[data-x]'))return dlg.close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.next!=null){if(+d.next<0){dlg.close();$('mine').scrollIntoView()}else openPack(+d.next);return}
+ if(d.o!=null)S.a[cur]=+d.o;
+ if(d.p!=null){const v=S.a[4]||(S.a[4]=[0,0,0,0]);v[+d.p]+=+d.d;S.ok=sum(v)===10}
+ save();renderPack();draw();
+ const f=$(b.id);if(f&&!f.disabled)f.focus({preventScroll:true});
+ dlg.querySelector('.gold')?.scrollIntoView({block:'nearest'});
+};
+
+/* ===== 圖卡 ===== */
+const lines=()=>PACKS.map((p,i)=>p.pots?p.pots.map((n,k)=>n+' '+S.a[4][k]).join('、'):p.o[S.a[i]][2]);
+const bun=new Image();bun.src='./public/xmas-bun-1.png';
+let job=0;
+async function makeCard(){const id=++job,L=lines(),all='今年這一包先包給自己奇美醫院學習小棧月自我覺察SEL2027'+L.join('')+PACKS.map(p=>p.ch+p.core).join('');
+ try{await Promise.race([Promise.all([document.fonts.load('900 60px "Noto Serif TC"',all),document.fonts.load('700 38px "Noto Sans TC"',all),bun.decode().catch(()=>{})]),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+ if(id!==job||count()<5)return;
+ let u;try{u=paint(L,true)}catch(e){u=paint(L,false)}
+ $('card').src=u;$('card').alt='今年這一包，先包給自己。'+PACKS.map((p,i)=>p.core+'：'+L[i]).join('；');
+}
+function paint(L,pic){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const se=s=>`900 ${s}px "Noto Serif TC",serif`,sa=(s,w=700)=>`${w} ${s}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;
+ x.fillStyle='#c9291f';x.fillRect(0,0,W,H);
+ x.fillStyle='#a81c16';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,300);x.quadraticCurveTo(W/2,520,0,300);x.fill();
+ x.strokeStyle='#f6cf7a';x.lineWidth=8;x.beginPath();x.moveTo(0,300);x.quadraticCurveTo(W/2,520,W,300);x.stroke();
+ x.fillStyle='#fff1dc';x.font=se(76);x.fillText('今年這一包，',72,150);x.fillText('先包給自己',72,252);
+ if(pic&&bun.naturalWidth)x.drawImage(bun,760,34,252,401);
+ L.forEach((t,i)=>{const p=PACKS[i],y=530+i*148;
+  x.fillStyle='#f6cf7a';x.beginPath();x.arc(124,y,52,0,7);x.fill();
+  x.fillStyle='#8d1512';x.font=se(58);x.textAlign='center';x.fillText(p.ch,124,y+21);x.textAlign='left';
+  x.fillStyle='#f6cf7a';x.font=sa(30);x.fillText(p.core,206,y-18);
+  let s=42;x.fillStyle='#fff';do x.font=sa(s--);while(x.measureText(t).width>W-206-64&&s>24);x.fillText(t,206,y+36)});
+ x.fillStyle='#ffdfc4';x.font=sa(28,500);x.fillText('奇美醫院 SEL 學習小棧　2027 年 2 月 自我覺察',72,H-52);
+ return cv.toDataURL('image/png')}
+
+$('copy').onclick=async()=>{const t='今年這一包，先包給自己\n'+lines().map((l,i)=>PACKS[i].core+'：'+l).join('\n')+'\n（奇美醫院 SEL 學習小棧）';
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='已複製，可以貼給同事了'}catch(e){$('msg').textContent='這個瀏覽器不能複製，請直接儲存圖片'}};
+$('reset').onclick=()=>{S={a:{}};job++;try{sessionStorage.removeItem(KEY)}catch(e){}$('card').removeAttribute('src');$('msg').textContent='';draw();$('play').scrollIntoView()};
+
+/* ===== 接力地圖（資料來自 assets/sel-relay.js） ===== */
+const NAME={'2026-12':'奶皇包','2027-01':'芋頭包','2027-02':'紅豆包'},M=(window.SEL_RELAY||{modules:[]}).modules,now=M.findIndex(m=>m.id==='2027-02');
+$('relay').innerHTML=M.map((m,i)=>{const st=i<now?'done':i===now?'now':'next',tg=i<now&&m.url?'a':'div';
+ return `<li class="${st}"><${tg}${tg==='a'?` href="${m.url}"`:''}><img src="${m.bun}" alt=""><b>${m.month}　${NAME[m.id]||''}</b><span>${m.core}</span><small>${m.title}</small></${tg}></li>`}).join('');
+draw();
+}
+</script>
+</body>
+</html>
