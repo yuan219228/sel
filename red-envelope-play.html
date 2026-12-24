@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紅豆包遊戲間</title>
+<meta name="claude:search" content="奇美醫院 SEL 學習小棧 2 月自我覺察的互動試玩頁，有四個小遊戲：紅包快撐破了、情緒刮刮樂、心情紅包雨、心情紅包牆。玩的人喊停、刮開、接住或掛上紅包，練習看見自己的壓力訊號與情緒。新年風格，每個遊戲一種底色。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c9291f;--dark:#5e0c0c;--gold:#f6cf7a;--ink:#3b1a14}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--dark);color:var(--ink);font:17px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif TC","PMingLiU",serif;font-weight:900;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}[hidden]{display:none!important}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;min-height:48px;padding:10px 24px;border-radius:12px;background:var(--dark);color:#fff}
+button.alt{background:none;color:inherit;border:2px solid currentColor}
+:focus-visible{outline:3px solid #1b6fd0;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+nav{background:#fff;padding:8px max(4vw,16px);display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
+nav img{height:38px;display:block}nav h1{font-size:22px}
+#tabs{display:flex;gap:8px;margin-left:auto}
+#tabs a{padding:9px 16px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700;min-height:44px;background:#f7e6d6}
+#tabs a[aria-current]{background:var(--red);color:#fff}
+section{scroll-margin-top:300px;position:relative;overflow:hidden;min-height:max(560px,calc(100dvh - 60px));padding:24px max(4vw,16px)}
+section h2{font-size:clamp(28px,4.2vw,44px)}
+.sub{max-width:34em;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.note{font-size:15px}
+footer{color:#ffdfc4;padding:18px max(4vw,16px);font-size:15px}footer a{color:var(--gold)}
+
+/* 1 撐破 */
+#burst{background:#f5c33f}
+.rays{position:absolute;left:50%;top:58%;width:200vmax;height:200vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(#f9d05c 0 12deg,#f5c33f 12deg 24deg)}
+#burst>.in{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;text-align:center}
+#burst.end>.in{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:32px;align-items:center;text-align:left;max-width:1080px;margin:auto}
+#burst.play .hd{visibility:hidden}
+#burst.end .hd{display:none}
+#env{width:min(94%,52dvh,440px);min-width:270px;position:relative}
+#env svg{display:block;width:100%;overflow:visible}
+#env.shake svg{animation:sh .16s infinite}
+@keyframes sh{25%{transform:translate(-3px,1px) rotate(-.8deg)}75%{transform:translate(3px,-1px) rotate(.8deg)}}
+#env.idle svg{animation:br 2.4s ease-in-out infinite}@keyframes br{50%{transform:scale(1.04)}}
+.chip{position:absolute;left:50%;top:0;white-space:nowrap;background:#fff;color:var(--ink);font-weight:900;font-size:21px;padding:8px 18px;border-radius:12px;box-shadow:0 4px 0 rgb(94 12 12/.25);pointer-events:none;z-index:2}
+.bit{position:absolute;left:50%;top:60%;width:26px;height:34px;background:var(--red);border:2px solid var(--gold);pointer-events:none}
+#go{font-size:24px;padding:14px 44px;border-radius:18px;margin-top:12px;position:relative;z-index:3}
+#go.stop{background:var(--red);font-size:32px;padding:16px 64px;box-shadow:0 6px 0 #7d100e}#go.stop:active{transform:translateY(5px);box-shadow:0 1px 0 #7d100e}
+#res p{margin-top:12px}
+#res .sig{font-weight:900;font-size:21px;min-height:3.3em;line-height:1.5;color:#8d1512}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);display:block}
+.ticks{position:relative;height:22px;margin:0 8px}.ticks i{position:absolute;width:4px;height:18px;margin-left:-2px;background:#8d1512;border-radius:2px}
+
+/* 2 刮刮樂 */
+#scratch{background:#17706e;color:#fff}
+#scratch .in{max-width:1080px;margin:auto;display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;min-height:510px}
+#card{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;box-shadow:0 18px 36px rgb(0 30 30/.45);touch-action:none;cursor:grab}
+#card canvas{position:absolute;inset:0;width:100%;height:100%}
+#path{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:900 30px "Noto Serif TC",serif;margin-top:20px;min-height:48px;color:var(--gold)}
+#path span+span::before{content:"";display:inline-block;width:22px;height:3px;background:currentColor;vertical-align:middle;margin-right:12px}
+#scratch button{background:var(--gold);color:var(--dark)}#scratch button.alt{background:none;color:#fff}
+
+/* 3 紅包雨 */
+#rain{background:linear-gradient(#2b0d38,#6a1f5c);color:#fff}
+#sky{position:absolute;inset:0;overflow:hidden}
+#rain .in{position:relative;max-width:900px;margin:auto;text-align:center;padding-top:7vh}
+#rain.play .in{display:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:18px;background:rgb(30 5 40/.75);z-index:4}
+#rain .in button{background:var(--gold);color:var(--dark)}#rain .in .row{justify-content:center}
+.pk{position:relative;overflow:hidden;background:var(--c,#d9382b);color:#fff;border:2px solid var(--gold);border-radius:8px;font:900 22px/1.15 "Noto Sans TC",sans-serif;display:grid;place-items:center;padding:30px 2px 0;width:88px;height:116px;text-align:center}
+.pk::before{content:"";position:absolute;left:-12%;right:-12%;top:-30%;height:60%;border-radius:50%;background:rgb(0 0 0/.18);border-bottom:2px solid var(--gold)}
+.pk>*{position:relative}
+#sky .pk{position:absolute;left:0;top:0;will-change:transform;touch-action:manipulation}
+#got{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:20px 0}#got .pk{width:72px;height:94px;font-size:19px}
+
+/* 4 牆 */
+#wall{background:#ffe9bd}
+#wall .in{max-width:1180px;margin:auto}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:0 10px;margin-top:20px}
+.line{grid-column:1/-1;height:4px;background:#9c1f16;border-radius:2px}
+#grid .pk{padding-top:26%;width:100%;height:auto;aspect-ratio:3/4;font-size:clamp(14px,1.7vw,20px);margin:0 0 20px;border-radius:0 0 8px 8px;transform-origin:50% 0;animation:sw 3s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+#grid .new{animation:dr .8s cubic-bezier(.3,1.5,.5,1)}@keyframes dr{from{transform:translateY(-60px) scale(1.7);opacity:0}}
+#grid .me{outline:4px solid #1b6fd0;outline-offset:2px}
+#moods{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#moods button{background:var(--c);min-width:84px}
+#sum{font-weight:700;margin-top:4px}
+@media(max-width:820px){
+ #tabs{margin:0;width:100%;overflow-x:auto}#tabs a{flex:1 0 auto;padding:9px 11px;text-align:center;font-size:15px}
+ #burst.end>.in,#scratch .in{grid-template-columns:1fr}
+ #burst.end #env{width:58%;min-width:200px;margin:auto}#burst.end>.in{gap:8px}
+ #card{width:min(100%,340px);margin:auto}
+ #grid{grid-template-columns:repeat(6,1fr);gap:0 8px}#grid .pk{font-size:16px;margin-bottom:14px}#grid .xtra{display:none}
+}
+@media(prefers-reduced-motion:reduce){#env svg,#grid .pk{animation:none!important}}
+</style>
+</head>
+<body>
+<nav><a href="index-static.html"><img src="./public/chimei-logo.png" alt="奇美醫院 SEL 學習小棧首頁"></a><h1>紅豆包遊戲間</h1>
+<div id="tabs"><a href="#burst">快撐破了</a><a href="#scratch">刮刮樂</a><a href="#rain">紅包雨</a><a href="#wall">心情牆</a></div></nav>
+<main>
+<section id="burst"><div class="rays"></div><div class="in">
+ <div class="hd"><h2>這個紅包，還裝得下嗎？</h2><p class="sub">東西會一直掉進來。盯著紅豆包，覺得它夠了，就按「停」。</p></div>
+ <div id="env" class="idle"></div>
+ <button id="go" type="button">開始塞紅包</button>
+ <div id="res" hidden aria-live="polite"><h2 id="rt"></h2><p id="rs"></p><p class="note">拉一拉，倒帶看看你錯過了什麼</p><div class="ticks" id="ticks"></div><input type="range" id="sl" min="0" aria-label="倒帶到第幾件"><p class="sig" id="sg"></p><p id="rm"></p><div class="row"><button type="button" id="again">再玩一次，抓第一個訊號</button><button type="button" class="alt" id="toS">刮開看看底下的情緒</button></div></div>
+</div></section>
+
+<section id="scratch" hidden><div class="in">
+ <div id="card"><canvas id="c0"></canvas><canvas id="c1" role="img" aria-label="刮刮卡，可用旁邊的按鈕刮開"></canvas></div>
+ <div><h2 id="st"></h2><p class="sub" id="ss"></p><div id="path"></div><div class="row"><button type="button" id="peel">幫我刮開這層</button><button type="button" class="alt" id="next">換一張</button></div></div>
+</div></section>
+
+<section id="rain" hidden><div id="sky"></div><div id="hud" hidden><span>點你有過的心情</span><span id="tm"></span></div><div class="in" id="ri"></div></section>
+
+<section id="wall" hidden><div class="in"><h2>今天，大家心裡裝了什麼？</h2><p class="sub">選一個最接近你現在的心情，掛上牆。不用寫名字。</p><div id="moods"></div><div id="grid"></div><p id="sum" role="status"></p><p class="note">牆上目前是示範資料，只有框起來的那個是你的。</p></div></section>
+</main>
+<footer>這些小遊戲用來練習自我覺察，不是心理評估，也不會上傳你的選擇。如果疲累或低落持續影響生活，請找信任的人聊聊，或撥打衛福部安心專線 <a href="tel:1925">1925</a>（24 小時、免付費）。</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=R(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ========== 1 紅包快撐破了 ========== */
+const ITEMS=['急件','臨時換班','未讀訊息 37 則','可以幫我一下嗎？','今天要交','又少一個人','系統當機','午餐還沒吃','家裡來電','會議改時間','評鑑資料','再撐一下'];
+const SIG={
+ mouth:['笑容不見了','像平常的你：話變少，笑不太出來'],
+ crack:['紅包裂了一條縫','像平常的你：肩頸變緊，頭開始痛'],
+ sweat:['開始冒汗','像平常的你：心跳變快，胃縮起來'],
+ shake:['整包在發抖','像平常的你：講話變衝，手忙腳亂']};
+const MAX=12;let sig={},timer=0,n=0,last=null,playing=false;
+function newSig(){let t=2+R(3);sig={};for(const k of mix(Object.keys(SIG))){sig[k]=t;t+=1+R(2)}}
+function drawEnv(n){const on=k=>n>=sig[k],h=104+n*4.5,b=n*6,L=200-h,Q=200+h,red=on('sweat');
+ $('env').classList.toggle('shake',!calm&&on('shake'));
+ $('env').querySelector('svg')?.remove();
+ $('env').insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 400 450" role="img" aria-label="紅豆包坐在紅包裡，已經塞進 ${n} 件">
+<path d="M${L} 230 200 130 ${Q} 230z" fill="#7d100e"/><path d="M${L} 228H${Q}V330H${L}z" fill="#6b0d0c"/>
+<path d="M108 190C108 100 150 58 200 58s92 42 92 132c0 60-30 90-92 90s-92-30-92-90z" fill="#fbe3c4" stroke="#e3b98c" stroke-width="3"/>
+<path d="M272 120c14 24 20 48 20 70 0 60-30 90-92 90 60-20 88-80 72-160z" fill="#eec79a" opacity=".6"/>
+<path d="M200 62q-26 10-38 38M200 62q26 10 38 38M200 62q-10 16-12 38M200 62q10 16 12 38" stroke="#dfb182" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="200" cy="60" r="10" fill="#c9291f"/>
+<ellipse cx="168" cy="152" rx="8" ry="${on('shake')?4:11}" fill="#3a2a20"/><ellipse cx="232" cy="152" rx="8" ry="${on('shake')?4:11}" fill="#3a2a20"/>
+<path d="${on('mouth')?'M184 184H216':'M180 176Q200 200 220 176'}" stroke="#3a2a20" stroke-width="5" fill="none" stroke-linecap="round"/>
+<ellipse cx="146" cy="174" rx="14" ry="9" fill="#f08a7a" opacity="${red?1:.45}"/><ellipse cx="254" cy="174" rx="14" ry="9" fill="#f08a7a" opacity="${red?1:.45}"/>
+${red?'<path d="M272 104q12 18 0 24-12-6 0-24zM128 116q10 15 0 20-10-5 0-20z" fill="#4aa8dc"/>':''}
+<path d="M${L} 228Q200 310 ${Q} 228Q${Q+b} 330 ${Q-4} 424Q200 ${432+b*.35} ${L+4} 424Q${L-b} 330 ${L} 228z" fill="#d9382b" stroke="#8d1512" stroke-width="3"/>
+<path d="M${L} 228Q200 310 ${Q} 228" fill="none" stroke="#f6cf7a" stroke-width="7"/>
+<circle cx="200" cy="350" r="40" fill="#f6cf7a"/><text x="200" y="367" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="46" fill="#8d1512">覺</text>
+${on('crack')?`<path d="M${Q-34} 252l-14 30 18 16-20 34 16 14-12 32 24-30-14-16 20-34-18-16z" fill="#5e0c0c"/>`:''}</svg>`)}
+function halt(){clearTimeout(timer);playing=false}
+function start(){halt();newSig();n=0;playing=true;$('burst').className='play';$('env').className='';$('res').hidden=true;$('go').hidden=false;$('go').textContent='停！';$('go').classList.add('stop');drawEnv(0);
+ const q=mix(ITEMS);
+ const drop=()=>{const c=document.createElement('span');c.className='chip';c.textContent=q[n];$('env').append(c);const x=R(200)-100;
+  c.animate([{transform:`translate(calc(-50% + ${x}px),-90px)`},{transform:`translate(calc(-50% + ${x*.6}px),70px)`,offset:.65},{transform:'translate(-50%,190px) scale(.35)',opacity:.2}],{duration:950,easing:'ease-in'}).onfinish=()=>{c.remove();if(!playing)return;n++;drawEnv(n);if(n>=MAX)finish(true);else timer=setTimeout(drop,Math.max(60,420-n*35))}};
+ timer=setTimeout(drop,500)}
+function finish(pop){halt();document.querySelectorAll('.chip').forEach(c=>c.remove());$('go').hidden=true;
+ if(pop&&!calm){$('env').querySelector('svg').style.visibility='hidden';for(let i=0;i<26;i++){const b=document.createElement('i');b.className='bit';$('env').append(b);const a=Math.random()*6.28,d=140+R(260);b.animate([{transform:'none'},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${R(900)}deg)`,opacity:0}],{duration:1000,easing:'cubic-bezier(.1,.7,.4,1)'}).onfinish=()=>b.remove()}setTimeout(()=>show(true),1000)}else show(pop)}
+function show(pop){if(!$('go').hidden)return;const first=Math.min(...Object.values(sig)),seen=Object.values(sig).filter(t=>t<=n).length;
+ $('burst').className='end';$('res').hidden=false;
+ $('rt').textContent=pop?'啊，撐破了':`你在第 ${n} 件喊停`;
+ $('rs').textContent=(n<first?'還沒出現訊號，你就先停了。你把界線留得很前面。':n-first<=1?`第一個訊號在第 ${first} 件，你幾乎馬上就發現了。`:`其實第 ${first} 件就有第一個訊號，後來又多塞了 ${n-first} 件。`)+(last!=null?`（上一次多塞了 ${last} 件）`:'');
+ last=Math.max(0,n-first);
+ $('rm').textContent=n<first?'在工作上不一定能說停就停，但知道自己的界線在哪，就能早一點開口。':'忙的時候，我們只看著掉進來的事，很少看自己。工作不一定停得下來，但早點看見訊號，就能早點喝口水、早點開口求助。';
+ $('sl').max=n;$('ticks').innerHTML=n?Object.values(sig).filter(t=>t<=n).map(t=>`<i style="left:${t/n*100}%"></i>`).join(''):'';
+ let k=0;const tok=timer=setInterval(()=>{if(timer!==tok)return clearInterval(tok);seek(k);if(k++>=n)clearInterval(tok)},calm?1:330)}
+function seek(k){$('sl').value=k;drawEnv(k);const c=Object.keys(sig).filter(s=>sig[s]<=k).sort((a,b)=>sig[b]-sig[a])[0];
+ $('sg').textContent=c?`第 ${sig[c]} 件：${SIG[c][0]}。${SIG[c][1]}。`:`第 ${k} 件：看起來還好`}
+$('sl').oninput=e=>{clearInterval(timer);timer=0;seek(+e.target.value)};
+$('go').onclick=()=>playing?finish(false):start();$('again').onclick=()=>{clearInterval(timer);start()};$('toS').onclick=()=>location.hash='scratch';
+function idle(){halt();clearInterval(timer);timer=0;document.querySelectorAll('.chip').forEach(c=>c.remove());sig={};$('burst').className='';$('env').className='idle';$('res').hidden=true;$('go').hidden=false;$('go').textContent='開始塞紅包';$('go').classList.remove('stop');drawEnv(0)}
+
+/* ========== 2 情緒刮刮樂 ========== */
+const CARDS=[
+ {w:['煩','累','委屈'],t:'我希望有人看見，我已經很努力了'},
+ {w:['兇','急','害怕'],t:'我怕出錯，怕有人因此受傷'},
+ {w:['沒差','失望','在乎'],t:'其實我很期待，只是沒有說出口'},
+ {w:['好忙','慌','孤單'],t:'我想要有人跟我一起扛'}];
+const SKIN=[['#c9291f','#a81c16','#fff1dc'],['#f3c969','#e2ab3c','#7c120d'],['#ffdfe0','#f08d97','#6d1024'],['#fff6e4','#f6cf7a','#3b1a14']];
+let ci=R(CARDS.length),lv=0,cells,down=false,busy=false;const CW=640,CH=800;
+for(const c of[$('c0'),$('c1')]){c.width=CW;c.height=CH}
+function face(cv,k){const x=cv.getContext('2d'),[bg,fl,ink]=SKIN[k],C=CARDS[ci];x.globalCompositeOperation='source-over';x.fillStyle=bg;x.fillRect(0,0,CW,CH);
+ x.fillStyle=fl;x.beginPath();x.moveTo(0,0);x.lineTo(CW,0);x.lineTo(CW,150);x.quadraticCurveTo(CW/2,290,0,150);x.fill();
+ x.fillStyle=ink;x.textAlign='center';x.font='700 32px "Noto Sans TC",sans-serif';x.fillText(['刮開它','再刮一層','還有一層','最底下，藏著一個需要'][k],CW/2,90);
+ if(k<3){let s=230;do x.font=`900 ${s-=10}px "Noto Serif TC",serif`;while(x.measureText(C.w[k]).width>CW-80);x.fillText(C.w[k],CW/2,540)}
+ else{x.font='900 62px "Noto Serif TC",serif';const T=C.t,rows=T.split('，').flatMap(r=>r.length>8?[r.slice(0,Math.ceil(r.length/2)),r.slice(Math.ceil(r.length/2))]:[r]);rows.forEach((r,i)=>x.fillText(r,CW/2,440+i*92-(rows.length-2)*40))}}
+function setCard(){busy=false;cells=new Set();$('c1').style.cssText='';face($('c1'),lv);if(lv<3)face($('c0'),lv+1);
+ const w=CARDS[ci].w;$('path').innerHTML=w.slice(0,Math.min(lv+1,3)).map(a=>`<span>${a}</span>`).join('');
+ $('st').textContent=lv===0?`嘴上說「${w[0]}」，底下是什麼？`:lv<3?`「${w[lv-1]}」的底下，是「${w[lv]}」`:'原來，這才是我想說的';
+ $('ss').textContent=lv===0?'用手指或滑鼠刮開紅包，一層一層往下看。':lv<3?'還沒到底，再刮一層。':`下次又想說「${w[0]}」的時候，先停一秒問自己：底下還有什麼？不用寫下來，在心裡回答就好。`;
+ $('peel').hidden=lv>2;if(lv<3&&!calm){const a=[[120,690],[200,640],[190,700],[280,650]];a.reduce((p,q)=>(rub(p,q),q))}}
+function rub(a,b){const x=$('c1').getContext('2d');x.globalCompositeOperation='destination-out';x.lineWidth=86;x.lineCap='round';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();
+ const m=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/30));for(let i=0;i<=m;i++){const u=a[0]+(b[0]-a[0])*i/m,v=a[1]+(b[1]-a[1])*i/m;for(const d of[-32,0,32])for(const e of[-32,0,32]){const p=Math.floor((u+d)/64),q=Math.floor((v+e)/64);if(p>=0&&p<10&&q>=0&&q<13)cells.add(p+q*10)}}}
+function peel(){if(busy||lv>2)return;busy=true;$('c1').style.cssText='opacity:0;transition:opacity .35s';setTimeout(()=>{if(!busy)return;lv++;setCard()},calm?0:380)}
+let pt;const at=e=>{const r=$('card').getBoundingClientRect();return[(e.clientX-r.left)/r.width*CW,(e.clientY-r.top)/r.height*CH]};
+$('card').onpointerdown=e=>{if(lv>2||busy)return;down=true;try{$('card').setPointerCapture(e.pointerId)}catch(_){}pt=at(e);rub(pt,pt)};
+$('card').onpointermove=e=>{if(!down||busy)return;const q=at(e);rub(pt,q);pt=q;if(cells.size>70){down=false;peel()}};
+$('card').onpointerup=$('card').onpointercancel=()=>down=false;
+$('peel').onclick=peel;$('next').onclick=()=>{ci=(ci+1)%CARDS.length;lv=0;setCard()};
+
+/* ========== 3 心情紅包雨 ========== */
+const WORDS={累:['好累','沒電','想躺平'],急:['緊張','焦慮','好趕'],悶:['委屈','好悶','孤單','失落'],暖:['感謝','安心','開心','期待','驕傲','被照顧']};
+let raf=0,drops=[],caught=[];
+function rainHome(){stopRain();$('ri').innerHTML='<h2>心情像紅包一樣掉下來</h2><p class="sub" style="margin:10px auto 0">20 秒內，點住今天的你「有過」的心情。沒有的，就讓它飄過去。</p><div class="row"><button type="button" data-r>開始接</button></div>';
+ $('sky').innerHTML='';if(!calm)fall(false)}
+function stopRain(){cancelAnimationFrame(raf);raf=0;drops=[];$('sky').innerHTML='';$('hud').hidden=true;$('rain').classList.remove('play')}
+function fall(play){const all=mix(Object.values(WORDS).flat()),W=()=>$('sky').clientWidth,H=()=>$('sky').clientHeight;let i=0,t0=0,prev=0,nextAt=0,lane=0;
+ const step=t=>{t0||=t;const dt=Math.min(50,t-(prev||t)),el=t-t0;prev=t;
+  const more=play?i<all.length:drops.length<9;
+  if(more&&el>=nextAt){const b=document.createElement(play?'button':'div');b.className='pk';if(play){b.type='button';b.innerHTML=`<span>${all[i]}</span>`;b.dataset.w=all[i]}else{b.style.opacity=.55;b.innerHTML=`<span>${all[i%all.length]}</span>`}
+   const L=Math.max(3,Math.floor(W()/110));lane=(lane+1+R(L-1))%L;drops.push({b,x:(lane+.5)*W()/L-42,y:play||i>6?-120:i*H()/7-60,v:play?H()/4600:H()/9000,s:Math.random()*6});$('sky').append(b);i++;nextAt=el+(play?900:i<7?0:1100)}
+  drops=drops.filter(d=>{if(d.gone)return false;d.y+=d.v*dt;d.b.style.transform=`translate(${d.x+(calm?0:Math.sin(d.y/60+d.s)*10)}px,${d.y}px) rotate(${calm?0:Math.sin(d.y/80+d.s)*8}deg)`;if(d.y>H()+20){d.b.remove();return false}return true});
+  if(play){$('tm').textContent=`接住 ${caught.length}，還剩 ${all.length-i}`;if(i>=all.length&&!drops.length)return rainEnd()}
+  raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+$('sky').addEventListener('pointerdown',e=>grab(e.target.closest('button')));$('sky').onclick=e=>grab(e.target.closest('button'));
+function grab(b){const d=b&&drops.find(d=>d.b===b&&!d.gone);if(!d)return;d.gone=true;caught.push(b.dataset.w);b.disabled=true;b.style.color='#fff';b.animate([{scale:1},{scale:1.5,opacity:0}],{duration:300}).onfinish=()=>b.remove()}
+function rainEnd(){stopRain();const g=Object.keys(WORDS).filter(k=>WORDS[k].some(w=>caught.includes(w))),warm=g.includes('暖'),hard=g.some(k=>k!=='暖');
+ $('ri').innerHTML=`<h2>${caught.length?`今天的你，裝了 ${caught.length} 種心情`:'今天，一個都沒接'}</h2><div id="got">${caught.map(w=>`<div class="pk"><span>${w}</span></div>`).join('')}</div><p class="sub" style="margin:auto">${!caught.length?'可能是太快，也可能是一時說不上來。說不出自己的心情很常見，慢慢練習就會越來越清楚。':warm&&hard?'有辛苦，也有溫暖。兩種心情同時存在很正常，不用選一個才算數。':hard?'今天不輕鬆，謝謝你願意承認它。挑一個最重的，在心裡對自己說：「我現在覺得＿＿。」':'今天有好事發生。記住是哪一刻讓你有這種感覺，累的時候可以拿出來看。'}</p><div class="row"><button type="button" data-r>再接一次</button></div>`}
+$('ri').onclick=e=>{if(e.target.closest('[data-r]')){stopRain();caught=[];$('rain').classList.add('play');$('hud').hidden=false;fall(true)}};
+
+/* ========== 4 心情紅包牆（示範資料） ========== */
+const MOOD=[['平靜','#1f7a78'],['開心','#b35a00'],['好累','#6e46a8'],['好急','#c9291f'],['好悶','#44546e'],['感謝','#b3246a']],PLAN=[0,0,1,2,2,2,3,3,4,5];
+let wall=Array.from({length:36},()=>PLAN[R(10)]),me=-1,wt=0;
+$('moods').innerHTML=MOOD.map(([w,c],i)=>`<button type="button" data-m="${i}" style="--c:${c}">${w}</button>`).join('');
+const pk=(m,i)=>`<div class="pk${i===me?' me':''}${i>=24?' xtra':''}" data-i="${i}" style="--c:${MOOD[m][1]};animation-delay:${-(i*7%30)/10}s"><span>${MOOD[m][0]}</span></div>`;
+function drawWall(){$('grid').innerHTML=wall.map((m,i)=>(i%12?'':`<div class="line${i>=24?' xtra':''}"></div>`)+pk(m,i)).join('');total()}
+function total(){const c=MOOD.map((_,i)=>wall.filter(m=>m===i).length),t=c.indexOf(Math.max(...c));$('sum').textContent=me<0?`現在牆上最多的是「${MOOD[t][0]}」。你呢？`:(c[wall[me]]>1?`跟你一樣「${MOOD[wall[me]][0]}」的，還有 ${c[wall[me]]-1} 個人。你不是一個人。`:`現在只有你掛「${MOOD[wall[me]][0]}」。每一種心情都可以掛上來。`)}
+function put(i,m){wall[i]=m;const o=$('grid').querySelector(`[data-i="${i}"]`);o.outerHTML=pk(m,i);const d=$('grid').querySelector(`[data-i="${i}"]`);d.style.animationDelay='0s';d.classList.add('new');d.onanimationend=()=>d.classList.remove('new');total()}
+$('moods').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;if(me<0)me=R(12);put(me,+b.dataset.m)};
+function wallOn(){clearInterval(wt);drawWall();if(!calm)wt=setInterval(()=>{let i;do i=R(36);while(i===me);put(i,PLAN[R(10)])},2200)}
+
+/* ========== 分頁 ========== */
+const V={burst:idle,scratch(){lv=0;setCard()},rain:rainHome,wall:wallOn};
+function route(){const v=V[location.hash.slice(1)]?location.hash.slice(1):'burst';idle();stopRain();clearInterval(wt);
+ for(const k in V)$(k).hidden=k!==v;document.querySelectorAll('#tabs a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[v]();scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+document.fonts?.load('900 60px "Noto Serif TC"','煩累委屈兇急害怕沒差失望在乎好忙慌孤單'+CARDS.map(c=>c.t).join('')).then(()=>{if(!$('scratch').hidden&&lv===0)setCard()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
