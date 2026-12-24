@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>會惹你生氣的紅包</title>
+<meta name="claude:search" content="奇美醫院 SEL 學習小棧 2 月自我覺察的 30 秒反應小遊戲。玩家要搶到 10 個紅包，但紅包會閃躲、扣分、改目標、跳出打擾視窗。玩完先猜自己什麼時候開始急，再對照剛才的點擊紀錄。亮黃底配一個表情很欠揍的紅包。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--y:#ffc832;--red:#d42f22;--ink:#35110c;--gold:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--y);color:var(--ink);font:500 17px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2{font-weight:900;line-height:1.15;margin:0;text-wrap:balance}h1{font-size:clamp(38px,6.4vw,68px)}h1 span{display:inline-block}h2{font-size:clamp(28px,4.4vw,42px)}
+p{margin:0;text-wrap:pretty}[hidden]{display:none!important}
+button{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:14px;min-height:50px;padding:10px 26px;background:var(--ink);color:#fff}
+button.alt{background:none;color:var(--ink);border:3px solid var(--ink)}
+:focus-visible{outline:4px solid #1b5fd0;outline-offset:3px}
+.ev svg{width:100%;height:100%;display:block;overflow:visible}
+
+#home{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:24px;max-width:1120px;margin:auto;padding:70px max(4vw,16px) 60px;position:relative}
+#home p{font-size:20px;margin-top:16px;max-width:22em}
+#home .big{height:min(62vh,480px);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(3deg)}}
+#go{margin-top:28px;font-size:24px;padding:14px 44px;transition:transform .16s}
+#oops{min-height:1.7em;font-weight:900;color:#a31b10}
+.logo{position:absolute;left:max(4vw,16px);top:14px;background:#fff;border-radius:10px;padding:6px 12px}.logo img{height:32px;display:block}
+.foot{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:14px;font-size:15px!important;margin:0!important;max-width:none!important}
+
+#game{position:fixed;inset:0;background:var(--y);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
+#hud{background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px 22px;padding:8px max(3vw,14px);font-weight:900;font-size:20px}
+#hud b{font-size:34px;line-height:1;color:var(--gold)}#hud button{margin-left:auto;background:#5d2a22;min-height:44px;padding:6px 16px;font-size:16px}
+#bar{height:10px;background:#e0a500}#bar i{display:block;height:100%;background:var(--red);transform-origin:0 50%}
+#f{position:relative;flex:1;overflow:hidden}
+#f .ev{all:unset;position:absolute;left:0;top:0;width:112px;height:140px;cursor:pointer;transition:transform .13s cubic-bezier(.3,1.5,.6,1)}
+#f .ev:focus-visible{outline:4px solid #1b5fd0}
+.fx{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:26px;pointer-events:none;white-space:nowrap;z-index:5}
+.say{background:#fff;border-radius:14px;padding:4px 14px;font-size:20px}
+.ann{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(92%,560px);background:var(--red);color:#fff;border-radius:18px;padding:14px 20px;text-align:center;font-weight:900;font-size:clamp(20px,3.6vw,28px);line-height:1.35;z-index:6;pointer-events:none;box-shadow:0 8px 0 #8f170e}
+#pop{position:absolute;inset:0;background:rgb(53 17 12/.55);display:grid;place-items:center;z-index:8}
+#pop div{background:#fff;border-radius:20px;padding:24px;width:min(90%,380px);text-align:center;font-size:21px;font-weight:900}
+#pop p+p{font-weight:500;font-size:17px;margin-top:4px}#pop button{margin-top:18px;transition:transform .12s}
+.shake{animation:sh .09s 5}@keyframes sh{25%{transform:translate(-9px,4px)}75%{transform:translate(9px,-4px)}}
+
+#end{min-height:100%;max-width:860px;margin:auto;padding:36px max(4vw,16px) 48px}
+#end>p{margin-top:12px;font-size:18px}
+.box{background:#fff;border-radius:20px;padding:20px clamp(14px,3vw,28px) 16px;margin-top:22px}
+#ch{position:relative;height:170px;display:flex;align-items:flex-end;gap:2px;border-bottom:3px solid var(--ink)}
+#ch span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+#ch i{display:block;transform:scaleY(0);transform-origin:bottom;transition:transform .25s;background:var(--red)}#ch i.m{background:#f2a413}#ch .on i{transform:none}
+#ch em{position:absolute;top:0;bottom:0;width:0;border-left:4px solid var(--ink);font-style:normal}
+#ch em b{position:absolute;top:-4px;left:0;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;padding:3px 9px;border-radius:0 8px 8px 0;white-space:nowrap}
+#ch em.r b{left:auto;right:0;border-radius:8px 0 0 8px}#ch em.h{border-color:#1b5fd0}#ch em.h b{background:#1b5fd0;top:26px}
+input[type=range]{width:100%;margin:4px 0 0;height:44px;accent-color:var(--ink);display:block}
+.key{font-size:15px;display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+#ver{font-size:clamp(23px,3.4vw,31px);font-weight:900;line-height:1.4;margin-top:22px!important}
+ul{list-style:none;padding:0;margin:14px 0 0}li{display:grid;grid-template-columns:4.2em 1fr auto;gap:12px;padding:9px 0;border-top:2px solid #f3e3c0}li b:last-child{white-space:nowrap}
+#msg{font-weight:900;min-height:1.7em}.sm{font-size:15px!important}
+.take{background:var(--red);color:#fff;border-radius:20px;padding:20px clamp(16px,3vw,28px);margin-top:22px;font-size:19px}
+@media(max-width:700px){#home{grid-template-columns:1fr;gap:4px;padding-bottom:110px}#home .big{height:36vh;order:-1}#hud{font-size:15px;gap:12px;white-space:nowrap}#hud b{font-size:26px}#hud button{padding:6px 10px;font-size:15px}#f .ev{width:92px;height:115px}#ch{height:140px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+ <a class="logo" href="index-static.html"><img src="./public/chimei-logo.png" alt="奇美醫院 SEL 學習小棧首頁"></a>
+ <div><h1><span>會惹你</span><span>生氣的紅包</span></h1><p>30 秒，搶到 10 個紅包就贏。聽起來很簡單，對吧？</p><button id="go" type="button">開始搶</button><p id="oops" role="status"></p></div>
+ <div class="ev big" id="hero"></div>
+ <p class="foot">紅包會故意鬧你，不想玩隨時可以離開。點擊紀錄只留在這個畫面，不會上傳。</p>
+</main>
+
+<div id="game" hidden>
+ <div id="hud"><span>搶到 <b id="sc">0</b></span><span>目標 <b id="tg">10</b></span><span>剩 <b id="tm">30</b> 秒</span><button id="quit" type="button">我不玩了</button></div>
+ <div id="bar"><i></i></div><div id="f"></div>
+</div>
+
+<main id="end" hidden>
+ <h2 id="eh"></h2><p id="ep"></p>
+ <div class="box">
+  <div id="ch"></div>
+  <input type="range" id="gs" min="0" step="1" aria-label="我從第幾秒開始急">
+  <div id="ask"><p>你是從哪一刻開始急的？把線拉到那裡。</p><div class="row"><button id="ok" type="button">就是這一刻</button><button id="no" class="alt" type="button">我全程都很平靜</button></div></div>
+  <div class="key" id="key" hidden><span><i></i>點中紅包或按鈕</span><span><i style="background:#f2a413"></i>點空或被閃掉</span></div>
+ </div>
+ <div id="rep" hidden>
+  <p id="ver" role="status"></p>
+  <div class="box"><p><b>它鬧你的那幾下，你的手指做了什麼</b></p><ul id="li"></ul><p class="sm" id="st"></p></div>
+  <div class="take"><p><b>這就是自我覺察：在急的當下，知道自己正在急。</b></p><p style="margin-top:8px">插件、被打斷、目標又改了，上班時的你也會有這種時刻。情緒來的時候，手、肩膀、語氣常常先知道。下次發現自己越按越用力，先在心裡說一聲「我現在有點急」，再決定下一步。</p></div>
+  <div class="row"><button id="again" type="button">再被惹一次</button><button id="cp" class="alt" type="button">複製戰帖給同事</button></div><p id="msg" role="status"></p>
+  <p class="sm">點得快不一定是生氣，也可能是興奮或覺得好笑，只有你自己知道。這是自我覺察練習，不是心理評估。需要找人聊聊時，可撥衛福部安心專線 <a href="tel:1925">1925</a>（24 小時、免付費）。</p>
+ </div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+/* 表情：0 得意 1 吐舌 2 裝無辜 3 空包 */
+const art=k=>`<svg viewBox="0 0 160 200" aria-hidden="true"><rect x="8" y="10" width="144" height="184" rx="14" fill="#d42f22" stroke="#35110c" stroke-width="5"/><path d="M132 12h6q14 0 14 14v152q0 14-14 14h-6z" fill="#a81f15"/><path d="M10 26q0-14 14-14h112q14 0 14 14v18Q80 96 10 44z" fill="#b8251a" stroke="#ffe08a" stroke-width="5"/>
+${k===3?'<text x="80" y="150" text-anchor="middle" font-size="52" font-weight="900" fill="#ffe08a" font-family="Noto Sans TC,sans-serif">空</text>':`
+<ellipse cx="54" cy="112" rx="17" ry="19" fill="#fff"/><ellipse cx="106" cy="112" rx="17" ry="19" fill="#fff"/><circle cx="${k===2?54:61}" cy="${k===2?106:115}" r="8" fill="#35110c"/><circle cx="${k===2?106:113}" cy="${k===2?106:115}" r="8" fill="#35110c"/>
+${k===2?'<path d="M34 88l24-8M126 88l-24-8" stroke="#35110c" stroke-width="7" stroke-linecap="round"/><path d="M70 152q10-9 20 0" fill="none" stroke="#35110c" stroke-width="6" stroke-linecap="round"/>':`<path d="M34 96h40V${k?84:102}H34z" fill="#d42f22"/><path d="M34 ${k?84:100}h40M88 82l34-10" stroke="#35110c" stroke-width="7" stroke-linecap="round"/><path d="M52 146q34 ${k?26:22} 58-10" fill="${k?'#35110c':'none'}" stroke="#35110c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${k?'<path d="M72 156q0 26 14 26t14-30z" fill="#ff8f9c" stroke="#35110c" stroke-width="4"/>':''}`}`}</svg>`;
+$('hero').innerHTML=art(1);
+
+const LEN=30,TAUNT=['差一點～','太慢囉','這裡這裡','你剛剛點哪？','手滑？','再來啊','嘿嘿','就差一公分'];
+let T,score,goal,taps,evs,on=false,raf,prev,env,fakes,dodge,stay,flags,W,H,round=0,best=null,res;
+
+/* 開始鈕也會躲一次 */
+let teased=false;
+$('go').onpointerdown=e=>{if(teased)return;teased=true;e.preventDefault();$('go').style.transform=`translate(${innerWidth<700?90:170}px,-14px) rotate(6deg)`;$('oops').textContent='哎呀，手滑。這次真的開始。';$('go').dataset.skip=1;setTimeout(()=>delete $('go').dataset.skip,350)};
+$('go').onclick=e=>{if($('go').dataset.skip&&e.detail)return;start()};
+
+function start(){round++;$('home').hidden=$('end').hidden=true;$('game').hidden=false;scrollTo(0,0);
+ T=0;score=0;goal=10;taps=[];evs=[];fakes=[];prev=0;$('f').innerHTML='';on=true;
+ flags={fee:10.5+Math.random()*2,pop:16.5+Math.random()*2,fake:21.5+Math.random()*1.5};
+ W=$('f').clientWidth;H=$('f').clientHeight;env=mk(0);spawn();hud();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);say(W/2,H*.2,'來啊，抓我','say',1100)}
+function mk(k){const b=document.createElement('button');b.type='button';b.className='ev';b.innerHTML=art(k);b.setAttribute('aria-label','紅包');$('f').append(b);return b}
+function place(b,far=true){const w=b.offsetWidth,h=b.offsetHeight;let x,y,i=0;do{x=12+R(Math.max(1,W-w-24));y=12+R(Math.max(1,H-h-24))}while(far&&++i<20&&Math.hypot(x-(b.x||0),y-(b.y||0))<Math.min(W,H)*.4);b.x=x;b.y=y;const s=T>26?.72:1;b.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${R(17)-8}deg)`}
+function spawn(){place(env);env.innerHTML=art(T>7?pick([0,0,1,2]):0);dodge=T<6?0:T<14?(Math.random()<.6?1:0):R(3);stay=T<6?1700:T<22?1150:800}
+function say(x,y,t,c,ms=700){const d=document.createElement('div');d.className='fx '+c;d.textContent=t;d.style.left=Math.max(74,Math.min(W-74,x))+'px';d.style.top=Math.max(24,y)+'px';$('f').append(d);d.animate([{opacity:1,translate:'0 0'},{opacity:1,translate:'0 -14px',offset:.7},{opacity:0,translate:'0 -34px'}],{duration:ms}).onfinish=()=>d.remove()}
+function ann(t){document.querySelector('.ann')?.remove();const d=document.createElement('div');d.className='ann';d.textContent=t;$('f').append(d);setTimeout(()=>d.remove(),1900);$('f').classList.remove('shake');void $('f').offsetWidth;$('f').classList.add('shake')}
+const ev=l=>evs.push({t:T,l}),hud=()=>{$('sc').textContent=score;$('tg').textContent=goal};
+function tick(t){if(!on)return;const dt=prev?Math.min(100,t-prev):0;prev=t;T+=dt/1000;
+ if(T>=LEN)return finish('time');
+ $('tm').textContent=Math.ceil(LEN-T);$('bar').firstChild.style.transform=`scaleX(${1-T/LEN})`;
+ stay-=dt;if(stay<=0)spawn();
+ for(const b of fakes)if((b.stay-=dt)<=0){place(b,false);b.stay=900+R(500)}
+ if(flags.fee&&T>8&&(score>=7||T>flags.fee&&(score>1||T>15))){flags.fee=0;const n=Math.min(score,5);score-=n;hud();ann(n?`紅包收你手續費，扣回 ${n} 包`:'紅包說：你連手續費都付不出來');ev(n?`被扣回 ${n} 包`:'被紅包嘲笑')}
+ if(flags.pop&&T>flags.pop){flags.pop=0;popup();ev('突然被打斷')}
+ if(flags.fake&&T>flags.fake){flags.fake=0;for(let i=0;i<3;i++){const b=mk(pick([0,1]));b.fake=true;b.stay=1000+R(500);place(b,false);fakes.push(b)}ann('大放送！不過有些是空包');ev('混進空包')}
+ raf=requestAnimationFrame(tick)}
+function popup(){const p=document.createElement('div');p.id='pop';p.innerHTML='<div role="alertdialog" aria-label="打斷"><p>可以幫我一下嗎？</p><p>一下下就好（時間還在跑喔）</p><button type="button">好啦</button></div>';$('f').append(p);let n=0;
+ const b=p.querySelector('button');const act=e=>{e.stopPropagation();if(e.type==='click'&&e.detail)return;if(n++<1){log('miss');b.style.transform=`translateX(${pick([-85,85])}px)`;b.textContent='啊，還有一件事'}else{log('hit');p.remove()}};
+ b.onpointerdown=act;b.onclick=act}
+const log=k=>taps.push({t:T,k});
+$('f').onpointerdown=e=>{if(!on)return;e.preventDefault();if(e.target.closest('#pop')){log('miss');return}const r=$('f').getBoundingClientRect();hit(e.target.closest('.ev'),e.clientX-r.left,e.clientY-r.top)};
+$('f').onclick=e=>{const b=e.target.closest('.ev');if(on&&b&&!e.detail&&!$('pop'))hit(b,b.x+50,b.y+50)};
+function hit(b,x,y){
+ if(!b){log('miss');return}
+ if(b.fake){log('miss');b.innerHTML=art(3);say(x,y-30,'空的！','say');setTimeout(()=>{if(on){b.innerHTML=art(pick([0,1]));place(b,false)}},420);return}
+ if(dodge>0||score===goal-1&&T<24){dodge--;log('miss');say(x,y-30,pick(TAUNT),'say');place(env);env.innerHTML=art(1);stay=1150;return}
+ log('hit');score++;hud();say(x,y-30,'+1','');
+ if(score===goal-1&&T<25){
+  if(!flags.moved){flags.moved=1;goal+=3;hud();ann(`通知：目標調整為 ${goal} 包`);ev('目標突然改了')}
+  else if(!flags.tax){flags.tax=1;score-=4;hud();ann('年終結算，再扣 4 包');ev('又被扣 4 包')}}
+ if(score>=goal)return finish('win');spawn()}
+$('quit').onclick=()=>finish('quit');
+
+function finish(why){on=false;T=Math.min(T,LEN);cancelAnimationFrame(raf);$('game').hidden=true;$('end').hidden=false;scrollTo(0,0);
+ const n=Math.max(1,Math.ceil(T)),bin=Array.from({length:n},()=>({h:0,m:0}));for(const a of taps)bin[Math.min(n-1,Math.floor(a.t))][a.k==='hit'?'h':'m']++;
+ const c=bin.map(b=>b.h+b.m),w3=i=>(c[i]||0)+(c[i+1]||0)+(c[i+2]||0),base=n>6?c.slice(1,6).reduce((a,b)=>a+b,0)/5*3:0;
+ let hot=null;if(n>8)for(let i=5;i<=n-3;i++)if(w3(i)>=Math.max(base*1.5,base+3)){hot=i;while(hot<n-1&&c[hot]===0)hot++;break}
+ res={n,c,hot};
+ $('eh').textContent=why==='win'?`居然被你搶到 ${score} 包！`:why==='quit'?'你決定不玩了':`時間到，搶到 ${score} 包`;
+ $('ep').textContent=(why==='quit'?'覺得夠了就離開，也是一種察覺。':why==='win'?'紅包現在換它不高興了。':goal>10?'原本說好 10 包的，對吧。':'它本來就沒打算讓你贏。')+'先別急著再來，回想一下剛才的 '+n+' 秒。';
+ const top=Math.max(4,...c);
+ $('ch').innerHTML=bin.map(b=>`<span><i class="m" style="height:${b.m/top*78}%"></i><i style="height:${b.h/top*78}%"></i></span>`).join('')+'<em id="me"></em>';
+ $('gs').max=n;$('gs').value=Math.round(n/2);$('gs').disabled=false;$('gs').hidden=$('ask').hidden=false;$('rep').hidden=$('key').hidden=true;mark()}
+function line(el,s,t){el.style.left=s/res.n*100+'%';el.classList.toggle('r',s/res.n>.55);el.innerHTML=`<b>${t}</b>`}
+function mark(){line($('me'),+$('gs').value,`第 ${$('gs').value} 秒`)}
+$('gs').oninput=mark;$('ok').onclick=()=>reveal(+$('gs').value);$('no').onclick=()=>reveal(null);
+function reveal(g){const{n,c,hot}=res;$('ask').hidden=$('gs').hidden=true;$('key').hidden=false;
+ if(g===null)$('me').remove();else line($('me'),g,'你說的');
+ const bars=[...$('ch').querySelectorAll('span')];bars.forEach((b,i)=>setTimeout(()=>b.classList.add('on'),i*70));
+ setTimeout(()=>{if($('end').hidden)return;
+  if(hot!==null){const e=document.createElement('em');e.className='h';$('ch').append(e);line(e,hot,'手指加速')}
+  const d=g===null||hot===null?0:g-hot;
+  $('ver').textContent=n<=8?'時間太短，手指還沒留下線索。但你很清楚自己不想繼續，這就夠了。':
+   hot===null?(g===null?'你說很平靜，你的手指也這麼說。':`你的手指一路都很穩，但你心裡第 ${g} 秒就急了。別人看不出來的急，只有你自己知道。`):
+   g===null?`你說全程平靜，可是第 ${hot} 秒起，你的手指明顯變快了。那時候你是急、是氣，還是覺得好笑？`:
+   d>=2?`你說第 ${g} 秒才開始急，但你的手指第 ${hot} 秒就加速了，早了 ${d} 秒。`:d<=-2?`你在手指加速之前 ${-d} 秒，就發現自己急了。你很會聽自己的訊號。`:'你感覺到急的時候，手指也剛好加速。你抓得很準。';
+  const cnt=(a,b)=>taps.filter(x=>x.t>=a&&x.t<b).length;
+  $('li').innerHTML=evs.length?evs.map(e=>`<li><b>第 ${Math.floor(e.t)} 秒</b><span>${e.l}</span><b>${cnt(e.t-3,e.t)} → ${cnt(e.t,e.t+3)} 下</b></li>`).join(''):'<li><b>還沒</b><span>你離開得早，它還來不及鬧你</span><b></b></li>';
+  const miss=taps.filter(x=>x.k==='miss').length;
+  $('st').textContent=`箭頭左右是前 3 秒和後 3 秒的點擊次數。你一共點了 ${taps.length} 下，其中 ${miss} 下點空或被閃掉，最快一秒點了 ${Math.max(0,...c)} 下。`+(best!==null&&g!==null&&hot!==null?`上一次的落差是 ${best} 秒，這次是 ${Math.abs(d)} 秒。`:'');
+  if(g!==null&&hot!==null)best=Math.abs(d);
+  $('msg').textContent='';$('rep').hidden=false},n*70+350)}
+$('again').onclick=start;
+$('cp').onclick=async()=>{const t=`我剛剛被一個紅包惹了 ${res.n} 秒，搶到 ${score} 包，點了 ${taps.length} 下。換你試試看，看你會不會生氣。`+(/chimei\.org\.tw$/.test(location.hostname)?'\n'+location.href:'');try{await navigator.clipboard.writeText(t);$('msg').textContent='已複製，去惹你的同事吧'}catch(e){$('msg').textContent='這個瀏覽器不能複製，直接把手機遞給同事吧'}};
+addEventListener('resize',()=>{if(on){W=$('f').clientWidth;H=$('f').clientHeight;place(env,false);fakes.forEach(b=>place(b,false))}});
+}
+</script>
+</body>
+</html>
