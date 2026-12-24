@@ -55,6 +55,14 @@
       box-shadow: 0 8px 18px -8px rgba(40,20,70,.45); min-height: 2.6em; display: flex; align-items: center; justify-content: center; transition: opacity .35s, transform .35s; }
     .taro-say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: #fffdf8; }
     .taro-say.is-fade { opacity: 0; transform: translateY(4px); }
+    .taro-tag.taro-meet { cursor: pointer; font-size: 14px; padding: 6px 16px; background: #f1dca2; color: #4a2a80; border: none; box-shadow: 0 0 0 0 rgba(241,220,162,.7); animation: meetPulse 2.2s ease-out 3s infinite; text-decoration: none; }
+    @keyframes meetPulse { 0% { box-shadow: 0 0 0 0 rgba(241,220,162,.7); } 70% { box-shadow: 0 0 0 12px rgba(241,220,162,0); } 100% { box-shadow: 0 0 0 0 rgba(241,220,162,0); } }
+    /* 認識芋頭包：捲到時淡入，左上角加「先認識 1 月帶路人」標籤 */
+    .taro-reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .taro-reveal.is-in { opacity: 1; transform: none; }
+    .taro-flag { display: inline-block; background: #f1dca2; color: #4a2a80; font-weight: 900; font-size: 13px; padding: 4px 12px; border-radius: 9999px; margin-bottom: 10px; box-shadow: 0 6px 14px -8px rgba(0,0,0,.5); }
+    .quiz-guide { display: flex; align-items: center; gap: 8px; background: #f6f0fc; border: 1px solid #e3d6f5; border-radius: 9999px; padding: 4px 12px 4px 4px; font-size: 13.5px; font-weight: 700; color: #5b3790; width: fit-content; margin: 0 auto 12px; }
+    .quiz-guide img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; background: #6E46A8; padding: 2px; }
     .taro-tag { display: inline-block; margin-top: 6px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #f1dca2; font-size: 13px; font-weight: 800; padding: 3px 12px; border-radius: 9999px; }
     .taro-card { display: grid; grid-template-columns: 190px 1fr; gap: 24px; align-items: center; }
     @media (max-width: 640px) { .taro-card { grid-template-columns: 1fr; text-align: center; } }
@@ -201,7 +209,6 @@
         <div class="flex-1 text-center md:text-left">
           <div class="flex flex-wrap gap-2 justify-center md:justify-start mb-4">
             <span class="sa-plate"><img src="./public/xmas-bun-3.png" alt="" /><span><small>1 月帶路人・核心能力</small><b>社會覺察・芋頭包</b></span></span>
-            <span id="pen-left" class="bg-[#6E46A8] text-white text-sm font-bold px-4 py-1.5 rounded-full shadow">🎁 測完領限量小禮物</span>
           </div>
           <p class="text-[#f1dca2] font-bold mb-1">奇美醫院・隱藏版神隊友圖鑑</p>
           <h1 class="serif text-[1.85rem] sm:text-5xl font-black leading-tight mb-3"><span class="gold-text">在醫院上班，<br />你是靠哪一招<br class="sm:hidden" />活下來的？</span></h1>
@@ -214,15 +221,16 @@
         <div class="w-full md:w-80 shrink-0">
           <div id="taro-say" class="taro-say" role="status" aria-live="polite">嗨～我是芋頭包，1 月的社會覺察由我帶路 💜</div>
           <div class="taro-halo"><div id="taro-roll" class="taro-roll" title="點我，芋頭包再滾一次！"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包（社會覺察）" class="bun-float w-48 sm:w-60 mx-auto h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div></div>
-          <p class="text-center"><span class="taro-tag">1 月帶路人・社會覺察・芋頭包</span></p>
+          <p class="text-center"><a href="#taro-intro" class="taro-tag taro-meet">💜 認識芋頭包 ↓</a></p>
           <div class="grid grid-cols-2 gap-2 mt-4" id="mini-types"></div>
         </div>
       </div>
     </header>
 
     <!-- ==================== 認識芋頭包 ==================== -->
-    <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="taro-title">
-      <div class="paper taro-box p-5 sm:p-7">
+    <section id="taro-intro" class="max-w-3xl mx-auto px-4 sm:px-6 pt-8 scroll-mt-24" aria-labelledby="taro-title">
+      <div class="paper taro-box taro-reveal p-5 sm:p-7">
+        <span class="taro-flag">👋 開始之前，先認識 1 月帶路人</span>
         <div class="taro-head">
           <div class="taro-halo shrink-0"><img src="./public/xmas-bun-3.png" alt="抱著紫色愛心的芋頭包" class="relative w-24 sm:w-36 h-auto" onerror="this.onerror=null;this.src='./public/bun-3.png';" /></div>
           <div>
@@ -247,6 +255,7 @@
 
       <!-- ==================== 測驗 ==================== -->
       <div id="quiz" class="paper p-5 sm:p-8 hidden scroll-mt-24">
+        <p class="quiz-guide"><img src="./public/xmas-bun-3.png" alt="" onerror="this.remove()" />社會覺察・芋頭包陪你答題 💜</p>
         <div class="flex items-center justify-between text-sm font-bold text-[#8a7458] mb-2"><span id="q-step">1 / 5</span><span id="q-tag">情境題</span></div>
         <div class="bar mb-5"><i id="q-bar" style="width:0%"></i></div>
         <div id="q-box"></div>
@@ -402,10 +411,17 @@
     }
     function shareURL() { return SHARE_URL + '?from=share&r=' + VID; }
     track('open', true);
+    // 認識芋頭包：捲進畫面才淡入，提高注意力；不支援時直接顯示
+    (function () {
+      var box = document.querySelector('.taro-reveal'); if (!box) return;
+      if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { box.classList.add('is-in'); return; }
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { box.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.15 });
+      io.observe(box);
+    })();
 
     /* ================= 芋頭包輪播短句 ================= */
     (function () {
-      var LINES = ['嗨～我是芋頭包，1 月的社會覺察由我帶路 💜', '外表樸素，內在綿密。你身邊也有這樣的神隊友嗎？', '那個總是默默把事情做好的人，你有看見他嗎？',
+      var LINES = ['嗨～我是芋頭包，1 月的社會覺察由我帶路 💜', '想先認識我嗎？點下面「認識芋頭包」👇', '外表樸素，內在綿密。你身邊也有這樣的神隊友嗎？', '那個總是默默把事情做好的人，你有看見他嗎？',
         '60 秒、不用打字，來測測你在同事眼中是哪一種神隊友！', '測完記得傳給你的最佳搭班，讓他也被看見喔～'];
       var roll = $('taro-roll');
       if (roll) roll.addEventListener('click', function () { roll.classList.toggle('again'); });
@@ -438,8 +454,7 @@
     $('mini-types').innerHTML = Object.keys(TYPES).map(function (k) { return '<div class="mini"><i aria-hidden="true">' + TYPES[k].emo + '</i>' + esc(TYPES[k].name) + '</div>'; }).join('');
     function showPenLeft(n) {
       if (n == null) return;
-      // 不顯示剩餘份數，也不顯示「已送完」；標籤固定為「測完領限量小禮物」
-      $('pen-left').textContent = '🎁 測完領限量小禮物';
+      // 首屏不顯示小禮物標籤、剩餘份數或「已送完」
       $('pen-left2').textContent = '';
     }
     if (DEMO) { showPenLeft(demoState.left); $('players').textContent = '已經有 1,284 位同事測出自己的神隊友類型'; }
